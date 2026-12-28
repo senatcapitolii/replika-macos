@@ -29,6 +29,15 @@ struct ExternalTextTarget {
             pid == other.pid && CFEqual(element, other.element)
         }
 
+        nonisolated static func prepareWebAccessibility(pid: pid_t) {
+            guard AXIsProcessTrusted(), !IsSecureEventInputEnabled() else { return }
+            let application = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(application, 0.07)
+            let manual = "AXManualAccessibility"
+            guard attribute(application, manual) as? Bool == false, isSettable(application, manual) else { return }
+            _ = AXUIElementSetAttributeValue(application, manual as CFString, kCFBooleanTrue)
+        }
+
         nonisolated static func capture(pid: pid_t) -> ReviewField? {
             guard AXIsProcessTrusted(), !IsSecureEventInputEnabled(),
                   let element = focusedElement(in: pid, timeout: 0.07),

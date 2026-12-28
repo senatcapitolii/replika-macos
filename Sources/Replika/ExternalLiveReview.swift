@@ -20,6 +20,7 @@ final class ExternalLiveReview {
     private var version = 0
     private var applying = false
     private var sessionAvailable = true
+    private var preparedPID: pid_t?
 
     init(store: RewriteStore, available: @escaping () -> Bool) {
         self.store = store
@@ -31,6 +32,7 @@ final class ExternalLiveReview {
         guard store.externalReview, sessionAvailable else {
             monitor?.cancel()
             monitor = nil
+            preparedPID = nil
             return
         }
         guard monitor == nil else { return }
@@ -78,10 +80,16 @@ final class ExternalLiveReview {
         guard !applying else { return }
         guard let pid = foreground else {
             if field != nil { reset() }
+            preparedPID = nil
             return
         }
         let snapshotVersion = version
-        let sample = await Task.detached(priority: .utility) { Field.capture(pid: pid) }.value
+        let prepare = preparedPID != pid
+        preparedPID = pid
+        let sample = await Task.detached(priority: .utility) {
+            if prepare { Field.prepareWebAccessibility(pid: pid) }
+            return Field.capture(pid: pid)
+        }.value
         guard !Task.isCancelled, version == snapshotVersion, foreground == pid, !applying else { return }
         guard let sample else {
             if field != nil { reset() }
@@ -112,7 +120,7 @@ final class ExternalLiveReview {
             guard !Task.isCancelled, let self, version == snapshot, foreground == sample.pid else { return }
             let current = await Task.detached(priority: .utility) {
                 guard let field = Field.capture(pid: sample.pid), sample.matches(field),
-                      field.text.utf16.elementsEqual(sample.text.utf16), field.canLocateText else { return false }
+                      field.text.utf16.elementsEqual(sample.text.utf16) else { return false }
                 return true
             }.value
             guard current, !Task.isCancelled, version == snapshot, foreground == sample.pid else { return }
@@ -130,18 +138,25 @@ final class ExternalLiveReview {
         let annotations = suggestions + Array(spelling.prefix(10))
         let currentVersion = version
         let geometry = await Task.detached(priority: .utility) {
-            annotations.map { annotation in (annotation, sample.rectangles(for: annotation.changedRange)) }
+            sample.canLocateText ? annotations.map { ($0, sample.rectangles(for: $0.changedRange)) } : nil
         }.value
         guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
               let top = NSScreen.screens.first?.frame.maxY else { return }
-        let marks = geometry.flatMap { annotation, rects in
-            let total = rects.reduce(0) { $0 + $1.width }
-            var offset: CGFloat = 0
-            return rects.map { rect in
-                defer { offset += rect.width }
-                let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
-                return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds, offset: offset, totalWidth: total)
+        let marks: [ExternalReviewOverlay.Mark]
+        if let geometry {
+            marks = geometry.flatMap { annotation, rects in
+                let total = rects.reduce(0) { $0 + $1.width }
+                var offset: CGFloat = 0
+                return rects.map { rect in
+                    defer { offset += rect.width }
+                    let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
+                    return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds, offset: offset, totalWidth: total)
+                }
             }
+        } else {
+            let rect = sample.frame
+            let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
+            marks = overlay.anchoredMarks(spelling: spelling, suggestions: suggestions, near: bounds)
         }
         let visibleMarks = Array(marks.prefix(32))
         overlay.show(visibleMarks) { [weak self] mark in

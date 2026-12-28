@@ -76,5 +76,8 @@
   "proxyUser": "사용자 이름",
   "proxyKey": "키 또는 암호",
   "proxyError": "프록시 설정을 확인하세요.",
-  "remove": "제거"
+  "remove": "제거",
+  "externalReview": "다른 앱에서 검토",
+  "reviewApps": "앱",
+  "externalReviewHelp": "선택한 앱에서 입력을 잠시 멈추면 Codex로 초안이 전송됩니다."
 }

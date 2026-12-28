@@ -76,5 +76,8 @@
   "proxyUser": "Username",
   "proxyKey": "Key o password",
   "proxyError": "Suriin ang mga setting ng proxy.",
-  "remove": "Alisin"
+  "remove": "Alisin",
+  "externalReview": "Suriin sa ibang app",
+  "reviewApps": "Mga app",
+  "externalReviewHelp": "Natatanggap ng Codex ang draft kapag huminto sa pag-type sa mga napiling app lang."
 }

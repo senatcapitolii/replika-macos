@@ -76,5 +76,8 @@
   "proxyUser": "Tên người dùng",
   "proxyKey": "Khóa hoặc mật khẩu",
   "proxyError": "Kiểm tra cài đặt proxy.",
-  "remove": "Xóa"
+  "remove": "Xóa",
+  "externalReview": "Rà soát trong ứng dụng khác",
+  "reviewApps": "Ứng dụng",
+  "externalReviewHelp": "Codex chỉ nhận bản nháp sau khi bạn tạm dừng gõ trong các ứng dụng đã chọn."
 }

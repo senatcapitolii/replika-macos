@@ -76,5 +76,8 @@
   "proxyUser": "Korisničko ime",
   "proxyKey": "Ključ ili lozinka",
   "proxyError": "Provjerite postavke proxyja.",
-  "remove": "Ukloni"
+  "remove": "Ukloni",
+  "externalReview": "Provjera u drugim aplikacijama",
+  "reviewApps": "Aplikacije",
+  "externalReviewHelp": "Codex prima nacrt nakon pauze u pisanju samo u odabranim aplikacijama."
 }

@@ -76,5 +76,8 @@
   "proxyUser": "Uporabniško ime",
   "proxyKey": "Ključ ali geslo",
   "proxyError": "Preverite nastavitve posredniškega strežnika.",
-  "remove": "Odstrani"
+  "remove": "Odstrani",
+  "externalReview": "Pregled v drugih aplikacijah",
+  "reviewApps": "Aplikacije",
+  "externalReviewHelp": "Codex po premoru med tipkanjem prejme osnutek le v izbranih aplikacijah."
 }

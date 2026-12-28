@@ -76,5 +76,8 @@
   "proxyUser": "使用者名稱",
   "proxyKey": "金鑰或密碼",
   "proxyError": "請檢查代理伺服器設定。",
-  "remove": "移除"
+  "remove": "移除",
+  "externalReview": "在其他 App 中審閱",
+  "reviewApps": "App",
+  "externalReviewHelp": "Codex 只會在所選 App 暫停輸入時接收草稿。"
 }

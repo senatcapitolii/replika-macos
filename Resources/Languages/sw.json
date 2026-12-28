@@ -76,5 +76,8 @@
   "proxyUser": "Jina la mtumiaji",
   "proxyKey": "Ufunguo au nenosiri",
   "proxyError": "Angalia mipangilio ya proksi.",
-  "remove": "Ondoa"
+  "remove": "Ondoa",
+  "externalReview": "Kagua katika programu nyingine",
+  "reviewApps": "Programu",
+  "externalReviewHelp": "Codex hupokea rasimu baada ya kusitisha kuandika katika programu zilizochaguliwa pekee."
 }

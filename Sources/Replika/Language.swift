@@ -13,6 +13,7 @@ enum TextKey: String, CaseIterable {
     case input, fontSize, autoInsert, accessibilityNeeded, grantAccess
     case general, startAtLogin, loginApproval, loginError
     case interactiveReview, interactiveReviewHelp
+    case externalReview, reviewApps, externalReviewHelp
     case proxy, proxyOff, proxyProtocol, proxyAddress, proxyUser, proxyKey, proxyError, remove
 }
 

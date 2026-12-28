@@ -24,6 +24,8 @@ Enable **Interactive review** in **Settings → Input** to review drafts as you 
 
 After a pause, Replika asks Codex for phrasing improvements. Yellow highlights show the suggested passages. Click a highlight to preview the wording and apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
 
+For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the focused field and apply there. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields and fields without accessible text positions are skipped. External review has its own off switch.
+
 ## Language and prompts
 
 Replika includes 68 interface languages. In **Settings → Language**, choose a language or select **Automatic** to follow your macOS preferences. Built-in prompts follow the interface language.

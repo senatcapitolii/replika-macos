@@ -76,5 +76,8 @@
   "proxyUser": "የተጠቃሚ ስም",
   "proxyKey": "ቁልፍ ወይም የይለፍ ቃል",
   "proxyError": "የፕሮክሲ ቅንብሮቹን ያረጋግጡ።",
-  "remove": "አስወግድ"
+  "remove": "አስወግድ",
+  "externalReview": "በሌሎች መተግበሪያዎች ገምግም",
+  "reviewApps": "መተግበሪያዎች",
+  "externalReviewHelp": "በተመረጡ መተግበሪያዎች ብቻ ሲያርፉ Codex ረቂቁን ይቀበላል።"
 }

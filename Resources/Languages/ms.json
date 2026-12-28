@@ -76,5 +76,8 @@
   "proxyUser": "Nama pengguna",
   "proxyKey": "Kunci atau kata laluan",
   "proxyError": "Semak tetapan proksi.",
-  "remove": "Alih keluar"
+  "remove": "Alih keluar",
+  "externalReview": "Semak dalam aplikasi lain",
+  "reviewApps": "Aplikasi",
+  "externalReviewHelp": "Codex hanya menerima draf selepas anda berhenti menaip dalam aplikasi yang dipilih."
 }

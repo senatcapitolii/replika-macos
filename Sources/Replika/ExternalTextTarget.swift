@@ -18,6 +18,161 @@ struct ExternalTextTarget {
         AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
+    struct ReviewField: @unchecked Sendable {
+        let pid: pid_t
+        fileprivate let element: AXUIElement
+        let text: String
+        let frame: CGRect
+        private let visible: NSRange?
+
+        nonisolated func matches(_ other: ReviewField) -> Bool {
+            pid == other.pid && CFEqual(element, other.element)
+        }
+
+        nonisolated static func capture(pid: pid_t) -> ReviewField? {
+            guard AXIsProcessTrusted(), !IsSecureEventInputEnabled(),
+                  let element = focusedElement(in: pid, timeout: 0.07),
+                  !isSecure(element), !hasMultipleRanges(element),
+                  attribute(element, "AXProtectedContent") as? Bool != true,
+                  attribute(element, "AXContainsProtectedContent") as? Bool != true,
+                  attribute(element, kAXEnabledAttribute) as? Bool != false,
+                  attribute(element, "AXEditable") as? Bool != false,
+                  let role = attribute(element, kAXRoleAttribute) as? String,
+                  [kAXTextAreaRole, kAXTextFieldRole].contains(role),
+                  attribute(element, kAXSubroleAttribute) as? String != kAXSearchFieldSubrole,
+                  let caret = selectionRange(in: element),
+                  isSettable(element, kAXSelectedTextRangeAttribute),
+                  ((attribute(element, kAXNumberOfCharactersAttribute) as? NSNumber)?.intValue ?? 0) <= LiveReview.maxLength,
+                  let text = textValue(in: element), text.utf16.count <= LiveReview.maxLength,
+                  valid(caret, in: text), let field = frame(of: element) else { return nil }
+
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.07)
+            let focusedWindow = attribute(app, kAXFocusedWindowAttribute)
+            let window = focusedWindow.flatMap { value in
+                CFGetTypeID(value) == AXUIElementGetTypeID() ? (value as! AXUIElement) : nil
+            }
+            if let window { AXUIElementSetMessagingTimeout(window, 0.07) }
+            let visibleFrame = window.flatMap { frame(of: $0) }.map { field.intersection($0) } ?? field
+            guard !visibleFrame.isNull, !visibleFrame.isEmpty else { return nil }
+            let visible = range(from: attribute(element, kAXVisibleCharacterRangeAttribute))
+            return ReviewField(pid: pid, element: element, text: text, frame: visibleFrame,
+                               visible: visible?.length == 0 ? nil : visible)
+        }
+
+        nonisolated func rectangles(for range: NSRange) -> [CGRect] {
+            let span = visible.map { NSIntersectionRange(range, $0) } ?? range
+            guard span.length > 0, valid(span, in: text) else { return [] }
+            var cursor = span.location
+            var rects: [CGRect] = []
+            let end = NSMaxRange(span)
+            let source = text as NSString
+            while cursor < end, rects.count < 6 {
+                let lineIndex = parameterized(element, kAXLineForIndexParameterizedAttribute, NSNumber(value: cursor))
+                let lineRange = lineIndex.flatMap { index in
+                    Self.range(from: parameterized(element, kAXRangeForLineParameterizedAttribute, index))
+                } ?? source.lineRange(for: NSRange(location: cursor, length: 0))
+                let next = min(end, NSMaxRange(lineRange))
+                guard next > cursor else { break }
+                appendBounds(from: cursor, to: next, in: source, depth: 0, to: &rects)
+                cursor = next
+            }
+            return rects
+        }
+
+        nonisolated var canLocateText: Bool {
+            let offset = visible?.location ?? 0
+            let source = text as NSString
+            guard offset < source.length else { return false }
+            let end = visible.map { min(source.length, NSMaxRange($0)) } ?? source.length
+            let probes = [offset, min(offset + 8, end - 1), end - 1]
+            return probes.contains { index in
+                index >= offset && !rectangles(for: source.rangeOfComposedCharacterSequence(at: index)).isEmpty
+            }
+        }
+
+        nonisolated private func appendBounds(from start: Int, to end: Int, in source: NSString,
+                                             depth: Int, to rects: inout [CGRect]) {
+            let range = NSRange(location: start, length: end - start)
+            guard rects.count < 6, let bounds = rawTextBounds(in: element, range: range) else { return }
+            if range.length > 1,
+               let glyph = rawTextBounds(in: element, range: source.rangeOfComposedCharacterSequence(at: start)),
+               bounds.height > glyph.height * 1.55, depth < 7 {
+                let middle = source.rangeOfComposedCharacterSequence(at: start + range.length / 2).location
+                guard middle > start, middle < end else { return }
+                appendBounds(from: start, to: middle, in: source, depth: depth + 1, to: &rects)
+                appendBounds(from: middle, to: end, in: source, depth: depth + 1, to: &rects)
+                return
+            }
+            let clipped = bounds.intersection(frame)
+            if range.length == 1, clipped.width > clipped.height * 3 { return }
+            if !clipped.isNull, clipped.width >= 1, (5...55).contains(clipped.height) {
+                if let last = rects.last, abs(last.midY - clipped.midY) <= 2,
+                   last.insetBy(dx: -2, dy: 0).intersects(clipped) {
+                    rects[rects.count - 1] = last.union(clipped)
+                } else {
+                    rects.append(clipped)
+                }
+            }
+        }
+
+        private nonisolated static func range(from value: CFTypeRef?) -> NSRange? {
+            guard let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+            var range = CFRange()
+            guard AXValueGetValue(value as! AXValue, .cfRange, &range),
+                  range.location >= 0, range.length >= 0, range.location <= Int.max - range.length else { return nil }
+            return NSRange(location: range.location, length: range.length)
+        }
+
+        private nonisolated static func frame(of element: AXUIElement) -> CGRect? {
+            guard let position = attribute(element, kAXPositionAttribute),
+                  let size = attribute(element, kAXSizeAttribute),
+                  CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
+            var origin = CGPoint.zero
+            var dimensions = CGSize.zero
+            guard AXValueGetValue(position as! AXValue, .cgPoint, &origin),
+                  AXValueGetValue(size as! AXValue, .cgSize, &dimensions),
+                  [origin.x, origin.y, dimensions.width, dimensions.height].allSatisfy(\.isFinite),
+                  dimensions.width > 0, dimensions.height > 0 else { return nil }
+            return CGRect(origin: origin, size: dimensions)
+        }
+
+        @MainActor
+        func apply(_ annotation: EditorAnnotation) async -> Bool {
+            guard !IsSecureEventInputEnabled(), let editor = focusedEditor(), editor.pid == pid,
+                  CFEqual(editor.element, element), let original = editor.value, original.utf16.elementsEqual(text.utf16),
+                  valid(annotation.range, in: original), let oldRange = editor.range,
+                  (original as NSString).substring(with: annotation.range) == annotation.original else { return false }
+            let expected = (original as NSString).replacingCharacters(in: annotation.range, with: annotation.replacement)
+            guard Self.select(annotation.range, on: element) else { return false }
+            let target = Editor(pid: pid, element: element, range: annotation.range, value: original)
+            defer {
+                if target.isCurrent() { _ = Self.select(oldRange, on: element) }
+            }
+            if isSettable(element, kAXSelectedTextAttribute) {
+                let status = AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString,
+                                                          annotation.replacement as CFString)
+                if status == .success { return await target.valueChanges(to: expected) }
+                if status == .cannotComplete { return false }
+            }
+            guard target.isCurrent() else { return false }
+            let clipboard = NSPasteboard.general
+            let before = clipboard.changeCount
+            guard let saved = ClipboardSnapshot(clipboard), before == clipboard.changeCount else { return false }
+            let owned = clipboard.clearContents()
+            defer { if clipboard.changeCount == owned { saved.restore(to: clipboard) } }
+            guard clipboard.setString(annotation.replacement, forType: .string), clipboard.changeCount == owned,
+                  target.isCurrent(), postCommand(kVK_ANSI_V, to: pid) else { return false }
+            return await target.valueChanges(to: expected)
+        }
+
+        private nonisolated static func select(_ range: NSRange, on element: AXUIElement) -> Bool {
+            var selection = CFRange(location: range.location, length: range.length)
+            guard let value = AXValueCreate(.cfRange, &selection) else { return false }
+            return AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, value) == .success
+        }
+    }
+
     static func capture() -> ExternalTextTarget? {
         focusedEditor()?.accessibilityTarget
     }
@@ -192,38 +347,38 @@ struct ExternalTextTarget {
         return Editor(pid: pid, element: element, range: selectionRange(in: element), value: textValue(in: element))
     }
 
-    private static func focusedElement(in pid: pid_t) -> AXUIElement? {
+    private nonisolated static func focusedElement(in pid: pid_t, timeout: Float = 0.25) -> AXUIElement? {
         let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.25)
+        AXUIElementSetMessagingTimeout(app, timeout)
         guard let result = attribute(app, kAXFocusedUIElementAttribute) ??
                 attribute(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute),
               CFGetTypeID(result) == AXUIElementGetTypeID() else { return nil }
         let element = result as! AXUIElement
         var owner: pid_t = 0
         guard AXUIElementGetPid(element, &owner) == .success, owner == pid else { return nil }
-        AXUIElementSetMessagingTimeout(element, 0.25)
+        AXUIElementSetMessagingTimeout(element, timeout)
         return element
     }
 
-    private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+    private nonisolated static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
     }
 
-    private static func isSettable(_ element: AXUIElement, _ name: String) -> Bool {
+    private nonisolated static func isSettable(_ element: AXUIElement, _ name: String) -> Bool {
         var result = DarwinBoolean(false)
         return AXUIElementIsAttributeSettable(element, name as CFString, &result) == .success && result.boolValue
     }
 
-    private static func isSecure(_ element: AXUIElement) -> Bool {
+    private nonisolated static func isSecure(_ element: AXUIElement) -> Bool {
         attribute(element, kAXSubroleAttribute) as? String == kAXSecureTextFieldSubrole
     }
 
-    private static func hasMultipleRanges(_ element: AXUIElement) -> Bool {
+    private nonisolated static func hasMultipleRanges(_ element: AXUIElement) -> Bool {
         ((attribute(element, kAXSelectedTextRangesAttribute) as? [Any])?.count ?? 0) > 1
     }
 
-    private static func selectionRange(in element: AXUIElement) -> NSRange? {
+    private nonisolated static func selectionRange(in element: AXUIElement) -> NSRange? {
         guard let value = attribute(element, kAXSelectedTextRangeAttribute),
               CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
         var range = CFRange()
@@ -233,7 +388,7 @@ struct ExternalTextTarget {
         return NSRange(location: range.location, length: range.length)
     }
 
-    private static func textValue(in element: AXUIElement) -> String? {
+    private nonisolated static func textValue(in element: AXUIElement) -> String? {
         let value = attribute(element, kAXValueAttribute)
         if let text = value as? String { return text }
         if let text = value as? NSAttributedString { return text.string }
@@ -242,19 +397,29 @@ struct ExternalTextTarget {
     }
 
     private static func textBounds(in element: AXUIElement, range: NSRange) -> NSRect? {
-        guard let primary = NSScreen.screens.first else { return nil }
-        var characters = CFRange(location: range.location, length: range.length)
-        guard let parameter = AXValueCreate(.cfRange, &characters) else { return nil }
-        var value: CFTypeRef?
-        guard AXUIElementCopyParameterizedAttributeValue(
-            element, kAXBoundsForRangeParameterizedAttribute as CFString, parameter, &value
-        ) == .success, let value, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
-        var rect = CGRect.zero
-        guard AXValueGetValue(value as! AXValue, .cgRect, &rect), !rect.isNull, rect.height > 0 else { return nil }
+        guard let primary = NSScreen.screens.first, let rect = rawTextBounds(in: element, range: range) else { return nil }
         return NSRect(x: rect.minX, y: primary.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
     }
 
-    private static func valid(_ range: NSRange, in text: String) -> Bool {
+    private nonisolated static func rawTextBounds(in element: AXUIElement, range: NSRange) -> CGRect? {
+        var characters = CFRange(location: range.location, length: range.length)
+        guard let parameter = AXValueCreate(.cfRange, &characters) else { return nil }
+        guard let value = parameterized(element, kAXBoundsForRangeParameterizedAttribute, parameter),
+              CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+        var rect = CGRect.zero
+        guard AXValueGetValue(value as! AXValue, .cgRect, &rect),
+              [rect.minX, rect.minY, rect.width, rect.height].allSatisfy(\.isFinite), rect.height > 0 else { return nil }
+        return rect
+    }
+
+    private nonisolated static func parameterized(_ element: AXUIElement, _ attribute: String,
+                                                   _ parameter: CFTypeRef) -> CFTypeRef? {
+        var value: CFTypeRef?
+        return AXUIElementCopyParameterizedAttributeValue(element, attribute as CFString, parameter, &value)
+            == .success ? value : nil
+    }
+
+    private nonisolated static func valid(_ range: NSRange, in text: String) -> Bool {
         let length = text.utf16.count
         return range.location <= length && range.length <= length - range.location
     }

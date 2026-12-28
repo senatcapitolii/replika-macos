@@ -77,6 +77,18 @@ final class RewriteStore: ObservableObject {
     @Published var interactiveReview: Bool {
         didSet { preferences.set(interactiveReview, forKey: "interactiveReview") }
     }
+    @Published var externalReview: Bool {
+        didSet {
+            preferences.set(externalReview, forKey: "externalReview")
+            externalReviewDidChange?()
+        }
+    }
+    @Published private(set) var externalReviewApps: Set<String> {
+        didSet {
+            preferences.set(externalReviewApps.sorted(), forKey: "externalReviewApps")
+            externalReviewDidChange?()
+        }
+    }
     @Published private(set) var proxySettings: ProxySettings
     @Published private(set) var accessibilityAllowed = false
     @Published private(set) var startAtLogin = false
@@ -108,6 +120,7 @@ final class RewriteStore: ObservableObject {
     private let preferences: UserDefaults
     private let clipboard: NSPasteboard
     var languageDidChange: (() -> Void)?
+    var externalReviewDidChange: (() -> Void)?
     private var savedPrompts: [RewriteMode: String]
     private var savedPromptModels: [RewriteMode: PromptModelSettings]
     private var cliSettings: CLISettings
@@ -148,6 +161,9 @@ final class RewriteStore: ObservableObject {
         fontSize = Self.fontSizes.contains(size) ? size : 14
         autoInsert = preferences.bool(forKey: "autoInsertAfterReturn")
         interactiveReview = preferences.bool(forKey: "interactiveReview")
+        externalReview = preferences.bool(forKey: "externalReview")
+        externalReviewApps = Set(preferences.stringArray(forKey: "externalReviewApps")
+                                 ?? ["ru.keepcoder.Telegram", "org.telegram.desktop"])
         if let data = preferences.data(forKey: "proxySettings") {
             // Keep the CLI blocked if a previously saved routing policy cannot be loaded.
             proxySettings = (try? JSONDecoder().decode(ProxySettings.self, from: data)) ?? ProxySettings(activeID: UUID())
@@ -192,14 +208,34 @@ final class RewriteStore: ObservableObject {
     var reviewsSpelling: Bool { interactiveReview && canDictate && draftMode == .edit }
 
     var reviewRequest: LiveReview.Request? {
-        let length = draft.utf16.count
-        guard reviewsSpelling, usesCodex, (16...LiveReview.maxLength).contains(length),
-              draft.split(whereSeparator: \.isWhitespace).count >= 3 else { return nil }
-        return LiveReview.Request(text: draft, tone: tone)
+        reviewsSpelling ? makeReviewRequest(for: draft) : nil
     }
 
     func review(_ request: LiveReview.Request) async -> LiveReview.Result? {
         guard reviewRequest == request else { return nil }
+        return await performReview(request)
+    }
+
+    func externalReviewRequest(for text: String) -> LiveReview.Request? {
+        externalReview ? makeReviewRequest(for: text) : nil
+    }
+
+    func reviewExternal(_ request: LiveReview.Request) async -> LiveReview.Result? {
+        guard externalReviewRequest(for: request.text) == request else { return nil }
+        return await performReview(request)
+    }
+
+    func setExternalReviewApp(_ id: String, allowed: Bool) {
+        if allowed { externalReviewApps.insert(id) } else { externalReviewApps.remove(id) }
+    }
+
+    private func makeReviewRequest(for text: String) -> LiveReview.Request? {
+        guard usesCodex, (16...LiveReview.maxLength).contains(text.utf16.count),
+              text.split(whereSeparator: \.isWhitespace).count >= 3 else { return nil }
+        return LiveReview.Request(text: text, tone: tone)
+    }
+
+    private func performReview(_ request: LiveReview.Request) async -> LiveReview.Result? {
         let settings = cliSettings
         let prompt = savedPrompts[.edit] ?? language.prompt(for: .edit)
         let model = savedPromptModels[.edit] ?? PromptModelSettings()
@@ -380,6 +416,7 @@ final class RewriteStore: ObservableObject {
         if let data = try? JSONEncoder().encode(cliSettings) {
             preferences.set(data, forKey: "cliSettings")
         }
+        externalReviewDidChange?()
         backToMessage()
     }
 
@@ -423,6 +460,7 @@ final class RewriteStore: ObservableObject {
             preferences.set(data, forKey: "proxySettings")
         }
         invalidateModelCatalog()
+        externalReviewDidChange?()
     }
 
     private func invalidateModelCatalog() {

@@ -76,5 +76,8 @@
   "proxyUser": "Username",
   "proxyKey": "Key or password",
   "proxyError": "Check the proxy settings.",
-  "remove": "Remove"
+  "remove": "Remove",
+  "externalReview": "Review in other apps",
+  "reviewApps": "Apps",
+  "externalReviewHelp": "Codex receives the draft after a typing pause in selected apps only."
 }

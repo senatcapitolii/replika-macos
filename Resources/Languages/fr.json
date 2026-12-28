@@ -76,5 +76,8 @@
   "proxyUser": "Nom d’utilisateur",
   "proxyKey": "Clé ou mot de passe",
   "proxyError": "Vérifiez les réglages du proxy.",
-  "remove": "Supprimer"
+  "remove": "Supprimer",
+  "externalReview": "Révision dans les autres apps",
+  "reviewApps": "Apps",
+  "externalReviewHelp": "Codex reçoit le brouillon après une pause de saisie dans les apps sélectionnées uniquement."
 }

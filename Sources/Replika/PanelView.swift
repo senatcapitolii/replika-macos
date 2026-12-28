@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct PanelView: View {
@@ -6,6 +7,7 @@ struct PanelView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var liveResult: LiveReview.Result?
+    @State private var choosingReviewApps = false
 
     static let size = CGSize(width: 462, height: 346)
 
@@ -342,13 +344,20 @@ struct PanelView: View {
             switch store.settingsSection {
             case .general: generalSettings
             case .language: languageSettings
-            case .input: inputSettings
+            case .input:
+                if choosingReviewApps {
+                    reviewAppsSettings
+                } else {
+                    inputSettings
+                }
             case .prompts: promptSettings
             case .cli: cliSettings
             case .proxy: ProxyPanel(store: store)
             }
         }
         .padding(16)
+        .onChange(of: store.settingsSection) { _, _ in choosingReviewApps = false }
+        .onDisappear { choosingReviewApps = false }
     }
 
     private var generalSettings: some View {
@@ -377,7 +386,7 @@ struct PanelView: View {
     }
 
     private var inputSettings: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Text(t(.fontSize)).accessibilityHidden(true)
                 Slider(value: Binding(
@@ -394,12 +403,19 @@ struct PanelView: View {
                 .font(.system(size: CGFloat(store.fontSize)))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .frame(height: 34, alignment: .leading)
+                .frame(height: 26, alignment: .leading)
             Toggle(t(.autoInsert), isOn: $store.autoInsert)
                 .toggleStyle(.checkbox)
             Toggle(t(.interactiveReview), isOn: $store.interactiveReview)
                 .toggleStyle(.checkbox)
                 .help(t(.interactiveReviewHelp))
+            HStack {
+                Toggle(t(.externalReview), isOn: $store.externalReview)
+                    .toggleStyle(.checkbox)
+                    .help(t(.externalReviewHelp))
+                Spacer(minLength: 4)
+                Button(t(.reviewApps)) { choosingReviewApps = true }
+            }
             if !store.accessibilityAllowed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(t(.accessibilityNeeded))
@@ -412,6 +428,40 @@ struct PanelView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var reviewAppsSettings: some View {
+        let workspace = NSWorkspace.shared
+        var names = Dictionary(uniqueKeysWithValues: store.externalReviewApps.map { id in
+            let url = workspace.urlForApplication(withBundleIdentifier: id)
+            let fallback = id == "ru.keepcoder.Telegram" ? "Telegram" : id == "org.telegram.desktop" ? "Telegram Desktop" : id
+            return (id, url?.deletingPathExtension().lastPathComponent ?? fallback)
+        })
+        for app in workspace.runningApplications where app.activationPolicy == .regular {
+            if let id = app.bundleIdentifier { names[id] = app.localizedName ?? id }
+        }
+        let apps = names.sorted { lhs, rhs in lhs.value.localizedStandardCompare(rhs.value) == .orderedAscending }
+        return VStack(alignment: .leading, spacing: 8) {
+            Button(t(.input), systemImage: store.language.isRightToLeft ? "chevron.right" : "chevron.left") {
+                choosingReviewApps = false
+            }
+            Text(t(.externalReviewHelp))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(apps, id: \.key) { id, name in
+                        Toggle(name, isOn: Binding(
+                            get: { store.externalReviewApps.contains(id) },
+                            set: { store.setExternalReviewApp(id, allowed: $0) }
+                        ))
+                        .toggleStyle(.checkbox)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private var languageSettings: some View {

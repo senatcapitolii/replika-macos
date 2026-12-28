@@ -76,5 +76,8 @@
   "proxyUser": "Ulanyjy ady",
   "proxyKey": "Açar ýa-da parol",
   "proxyError": "Proksi sazlamalaryny barlaň.",
-  "remove": "Aýyr"
+  "remove": "Aýyr",
+  "externalReview": "Başga programmalarda barlag",
+  "reviewApps": "Programmalar",
+  "externalReviewHelp": "Codex ýazmaga arakesme bereniňizde diňe saýlanan programmalardaky garalamany alýar."
 }

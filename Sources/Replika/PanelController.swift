@@ -15,6 +15,10 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var panel: FloatingPanel?
     private var targetAtOpen: ExternalTextTarget?
     private lazy var inlineProgress = InlineProgress()
+    private lazy var externalReview = ExternalLiveReview(store: store) { [weak self] in
+        guard let self else { return false }
+        return panel?.isVisible != true && captureTask == nil && insertionTask == nil && !rewritingSelection
+    }
     private var captureTask: Task<Void, Never>?
     private var rewritingSelection = false
     private var insertionTask: Task<Void, Never>?
@@ -34,12 +38,18 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         item.button?.action = #selector(statusPressed)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         store.languageDidChange = { [weak self] in self?.applyLanguage() }
+        store.externalReviewDidChange = { [weak self] in self?.externalReview.refresh() }
         applyLanguage()
 
         registerShortcut()
         let events = NSWorkspace.shared.notificationCenter
         events.addObserver(self, selector: #selector(activeSpaceChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         events.addObserver(self, selector: #selector(activeApplicationChanged(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        events.addObserver(self, selector: #selector(sessionResigned), name: NSWorkspace.sessionDidResignActiveNotification, object: nil)
+        events.addObserver(self, selector: #selector(sessionResumed), name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
+        events.addObserver(self, selector: #selector(sessionResigned), name: NSWorkspace.screensDidSleepNotification, object: nil)
+        events.addObserver(self, selector: #selector(sessionResumed), name: NSWorkspace.screensDidWakeNotification, object: nil)
+        externalReview.refresh()
     }
 
     private func applyLanguage() {
@@ -60,6 +70,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         captureTask?.cancel()
         insertionTask?.cancel()
         inlineProgress.hide()
+        externalReview.stop()
         stopMonitoring()
         if let hotKey { UnregisterEventHotKey(hotKey) }
         if let hotKeyHandler { RemoveEventHandler(hotKeyHandler) }
@@ -131,6 +142,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func shortcutPressed() {
         guard !rewritingSelection, captureTask == nil, insertionTask == nil else { return }
+        externalReview.reset()
         let cursor = NSEvent.mouseLocation
         guard store.autoInsert, panel?.isVisible != true else {
             present(at: cursor, centered: false, target: nil)
@@ -229,6 +241,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func present(at anchor: NSPoint, centered: Bool, target: ExternalTextTarget?) {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(anchor) }) ?? NSScreen.main else { return }
+        externalReview.reset()
         let window = panel ?? makePanel()
         panel = window
         let wasVisible = window.isVisible
@@ -263,12 +276,22 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         captureTask?.cancel()
         dismiss()
         inlineProgress.hide()
+        externalReview.reset()
     }
 
     @objc private func activeApplicationChanged(_ notification: Notification) {
+        externalReview.reset()
         guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
         dismissOnFocusLoss()
+    }
+
+    @objc private func sessionResigned() {
+        externalReview.setSessionAvailable(false)
+    }
+
+    @objc private func sessionResumed() {
+        externalReview.setSessionAvailable(true)
     }
 
     private func startMonitoring() {

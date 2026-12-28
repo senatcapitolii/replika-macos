@@ -1,0 +1,173 @@
+import AppKit
+import OSLog
+
+@MainActor
+final class ExternalLiveReview {
+    private typealias Field = ExternalTextTarget.ReviewField
+
+    private let store: RewriteStore
+    private let available: () -> Bool
+    private let overlay = ExternalReviewOverlay()
+    private let spellingTag = NSSpellChecker.uniqueSpellDocumentTag()
+    private let log = Logger(subsystem: "local.replika.message-editor", category: "LiveReview")
+    private var monitor: Task<Void, Never>?
+    private var spellTask: Task<Void, Never>?
+    private var styleTask: Task<Void, Never>?
+    private var field: Field?
+    private var spelling: [EditorAnnotation] = []
+    private var suggestions: [EditorAnnotation] = []
+    private var nextLayout: TimeInterval = 0
+    private var version = 0
+    private var applying = false
+    private var sessionAvailable = true
+
+    init(store: RewriteStore, available: @escaping () -> Bool) {
+        self.store = store
+        self.available = available
+    }
+
+    func refresh() {
+        reset()
+        guard store.externalReview, sessionAvailable else {
+            monitor?.cancel()
+            monitor = nil
+            return
+        }
+        guard monitor == nil else { return }
+        monitor = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.poll()
+                try? await Task.sleep(for: .milliseconds(225))
+            }
+        }
+    }
+
+    func setSessionAvailable(_ available: Bool) {
+        sessionAvailable = available
+        refresh()
+    }
+
+    func reset() {
+        version &+= 1
+        field = nil
+        spellTask?.cancel()
+        styleTask?.cancel()
+        spellTask = nil
+        styleTask = nil
+        spelling = []
+        suggestions = []
+        overlay.clear()
+        nextLayout = 0
+    }
+
+    func stop() {
+        monitor?.cancel()
+        monitor = nil
+        reset()
+        NSSpellChecker.shared.closeSpellDocument(withTag: spellingTag)
+    }
+
+    private var foreground: pid_t? {
+        guard store.externalReview, sessionAvailable, available(), ExternalTextTarget.isTrusted,
+              let app = NSWorkspace.shared.frontmostApplication, let bundle = app.bundleIdentifier,
+              store.externalReviewApps.contains(bundle) else { return nil }
+        return app.processIdentifier
+    }
+
+    private func poll() async {
+        guard !applying else { return }
+        guard let pid = foreground else {
+            if field != nil { reset() }
+            return
+        }
+        let snapshotVersion = version
+        let sample = await Task.detached(priority: .utility) { Field.capture(pid: pid) }.value
+        guard !Task.isCancelled, version == snapshotVersion, foreground == pid, !applying else { return }
+        guard let sample else {
+            if field != nil { reset() }
+            return
+        }
+        let sameEditor = field?.matches(sample) == true
+        if !sameEditor || field?.text.utf16.elementsEqual(sample.text.utf16) != true {
+            reset()
+            field = sample
+            check(sample, includeSuggestions: sameEditor)
+        } else {
+            field = sample
+        }
+        await layout(sample)
+    }
+
+    private func check(_ sample: Field, includeSuggestions: Bool) {
+        let snapshot = version
+        spellTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(280))
+            guard !Task.isCancelled, let self, version == snapshot, foreground == sample.pid else { return }
+            spelling = LiveReview.spelling(in: sample.text, tag: spellingTag)
+            nextLayout = 0
+        }
+        guard includeSuggestions, let request = store.externalReviewRequest(for: sample.text) else { return }
+        styleTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self, version == snapshot, foreground == sample.pid else { return }
+            let current = await Task.detached(priority: .utility) {
+                guard let field = Field.capture(pid: sample.pid), sample.matches(field),
+                      field.text.utf16.elementsEqual(sample.text.utf16), field.canLocateText else { return false }
+                return true
+            }.value
+            guard current, !Task.isCancelled, version == snapshot, foreground == sample.pid else { return }
+            let result = await store.reviewExternal(request)
+            guard !Task.isCancelled, version == snapshot, foreground == sample.pid else { return }
+            suggestions = result?.annotations ?? []
+            nextLayout = 0
+        }
+    }
+
+    private func layout(_ sample: Field) async {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now >= nextLayout, !spelling.isEmpty || !suggestions.isEmpty else { return }
+        nextLayout = now + 0.38
+        let annotations = suggestions + Array(spelling.prefix(10))
+        let currentVersion = version
+        let geometry = await Task.detached(priority: .utility) {
+            annotations.map { annotation in (annotation, sample.rectangles(for: annotation.changedRange)) }
+        }.value
+        guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
+              let top = NSScreen.screens.first?.frame.maxY else { return }
+        let marks = geometry.flatMap { annotation, rects in
+            let total = rects.reduce(0) { $0 + $1.width }
+            var offset: CGFloat = 0
+            return rects.map { rect in
+                defer { offset += rect.width }
+                let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
+                return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds, offset: offset, totalWidth: total)
+            }
+        }
+        let visibleMarks = Array(marks.prefix(32))
+        overlay.show(visibleMarks) { [weak self] mark in
+            guard let self, version == currentVersion, foreground == sample.pid else { return }
+            if mark.annotation.spellingPreview != nil {
+                apply(mark, from: sample, version: currentVersion)
+            } else {
+                overlay.showProposal(for: mark, title: store.language.text(.edit)) { [weak self] in
+                    self?.apply(mark, from: sample, version: currentVersion)
+                }
+            }
+        }
+    }
+
+    private func apply(_ mark: ExternalReviewOverlay.Mark, from sample: Field, version snapshot: Int) {
+        guard !applying, version == snapshot, foreground == sample.pid else { return }
+        applying = true
+        overlay.clear()
+        Task { [weak self] in
+            guard let self else { return }
+            defer { applying = false }
+            guard version == snapshot, foreground == sample.pid else { return }
+            if await sample.apply(mark.annotation) {
+                log.info("Applied an interactive correction to its source field")
+            }
+            nextLayout = 0
+        }
+    }
+}

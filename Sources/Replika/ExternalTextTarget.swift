@@ -231,6 +231,13 @@ struct ExternalTextTarget {
         return true
     }
 
+    func waitForApplicationFocus() async {
+        for _ in 0..<8 {
+            if Task.isCancelled || NSWorkspace.shared.frontmostApplication?.processIdentifier == editor.pid { return }
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+    }
+
     @MainActor
     private struct Editor {
         let pid: pid_t

@@ -27,6 +27,8 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var outsideMonitor: Any?
     private var keyboardMonitor: Any?
     private var isDismissing = false
+    private var openingPanel: UUID?
+    private var previousApplication: NSRunningApplication?
     private static let hotKeySignature: OSType = 0x52706c6b
     private static let logger = Logger(subsystem: "local.replika.message-editor", category: "Panel")
 
@@ -187,17 +189,19 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard store.autoInsert, let target = targetAtOpen else { return nil }
         return { [weak self] message in
             guard let self, store.autoInsert, let panel, panel.isVisible else { return }
+            let restoresFocus = previousApplication != nil
             dismiss()
-            insert(message, into: target)
+            insert(message, into: target, restoresFocus: restoresFocus)
         }
     }
 
     private func insert(_ message: RewriteStore.ProcessedMessage, into target: ExternalTextTarget,
-                        feedbackBounds: NSRect? = nil) {
+                        feedbackBounds: NSRect? = nil, restoresFocus: Bool = false) {
         insertionTask = Task { [weak self] in
             guard let self else { return }
             // Order out the composition panel before checking the original app's focused field.
             await Task.yield()
+            if restoresFocus { await target.waitForApplicationFocus() }
             let inserted = await target.replace(with: message.entry.revised)
             insertionTask = nil
             guard !Task.isCancelled else { return }
@@ -262,7 +266,23 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             targetAtOpen = target
             store.open()
         }
-        window.makeKeyAndOrderFront(nil)
+        let presentation = UUID()
+        openingPanel = presentation
+        if NSApp.isHidden { NSApp.unhideWithoutActivation() }
+        window.orderFrontRegardless()
+        window.makeKey()
+        if !window.isKeyWindow {
+            let frontmost = NSWorkspace.shared.frontmostApplication
+            if let frontmost, frontmost.processIdentifier != ProcessInfo.processInfo.processIdentifier {
+                previousApplication = frontmost
+            }
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(180)) { [weak self] in
+            guard let self, openingPanel == presentation else { return }
+            openingPanel = nil
+        }
         window.invalidateShadow()
         Self.logger.info("Opened the panel (status item: \(centered))")
         startMonitoring()
@@ -326,7 +346,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func dismissOnFocusLoss() {
         // The system permission alerts briefly take focus away from the panel.
-        if store.voicePhase != .preparing { dismiss() }
+        if openingPanel == nil, store.voicePhase != .preparing { dismiss() }
     }
 
     private func stopMonitoring() {
@@ -340,9 +360,15 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard !isDismissing, let panel, panel.isVisible else { return }
         isDismissing = true
         defer { isDismissing = false }
+        openingPanel = nil
         stopMonitoring()
         targetAtOpen = nil
         store.close()
         panel.orderOut(nil)
+        let returnApp = previousApplication
+        previousApplication = nil
+        if NSApp.isActive, returnApp?.isTerminated == false {
+            _ = returnApp?.activate(options: [])
+        }
     }
 }

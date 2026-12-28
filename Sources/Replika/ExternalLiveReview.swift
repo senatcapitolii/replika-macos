@@ -179,7 +179,7 @@ final class ExternalLiveReview {
             if await sample.apply(mark.annotation) {
                 log.info("Applied an interactive correction to its source field")
                 if version == snapshot, foreground == sample.pid, let spelling = mark.annotation.spelling {
-                    letterEffect.play(spelling, at: mark.animationBounds, typeface: mark.typeface)
+                    letterEffect.play(spelling, at: mark.bounds, typeface: mark.typeface)
                 }
             }
             nextLayout = 0

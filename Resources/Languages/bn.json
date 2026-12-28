@@ -66,5 +66,15 @@
   "loginError": "স্বয়ংক্রিয়ভাবে চালুর সেটিং বদলানো যায়নি।",
   "reasoningEffort": "যুক্তির মাত্রা",
   "refreshModels": "মডেলগুলো রিফ্রেশ করুন",
-  "modelCatalogUnavailable": "মডেলগুলো লোড করা যায়নি।"
+  "modelCatalogUnavailable": "মডেলগুলো লোড করা যায়নি।",
+  "interactiveReview": "ইন্টারঅ্যাক্টিভ পর্যালোচনা",
+  "interactiveReviewHelp": "টাইপ করা থামালে Codex খসড়াটি পরীক্ষা করে।",
+  "proxy": "প্রক্সি",
+  "proxyOff": "বন্ধ",
+  "proxyProtocol": "প্রোটোকল",
+  "proxyAddress": "সার্ভারের ঠিকানা",
+  "proxyUser": "ব্যবহারকারীর নাম",
+  "proxyKey": "কী বা পাসওয়ার্ড",
+  "proxyError": "প্রক্সির সেটিংস পরীক্ষা করুন।",
+  "remove": "সরান"
 }

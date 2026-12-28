@@ -12,6 +12,8 @@ enum TextKey: String, CaseIterable {
     case editPrompt, composePrompt, quit, editMenu, undo, redo, cut, paste, selectAll
     case input, fontSize, autoInsert, accessibilityNeeded, grantAccess
     case general, startAtLogin, loginApproval, loginError
+    case interactiveReview, interactiveReviewHelp
+    case proxy, proxyOff, proxyProtocol, proxyAddress, proxyUser, proxyKey, proxyError, remove
 }
 
 struct AppLanguage: Equatable {

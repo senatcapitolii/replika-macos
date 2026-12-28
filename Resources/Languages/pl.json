@@ -66,5 +66,15 @@
   "loginError": "Nie udało się zmienić uruchamiania przy logowaniu.",
   "reasoningEffort": "Poziom rozumowania",
   "refreshModels": "Odśwież modele",
-  "modelCatalogUnavailable": "Nie udało się wczytać modeli."
+  "modelCatalogUnavailable": "Nie udało się wczytać modeli.",
+  "interactiveReview": "Interaktywna korekta",
+  "interactiveReviewHelp": "Codex sprawdza wersję roboczą, gdy robisz przerwę w pisaniu.",
+  "proxy": "Proxy",
+  "proxyOff": "Wyłączone",
+  "proxyProtocol": "Protokół",
+  "proxyAddress": "Adres serwera",
+  "proxyUser": "Nazwa użytkownika",
+  "proxyKey": "Klucz lub hasło",
+  "proxyError": "Sprawdź ustawienia proxy.",
+  "remove": "Usuń"
 }

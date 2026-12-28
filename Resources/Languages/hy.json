@@ -66,5 +66,15 @@
   "loginError": "Չհաջողվեց փոխել ինքնագործարկումը։",
   "reasoningEffort": "Դատողության մակարդակ",
   "refreshModels": "Թարմացնել մոդելները",
-  "modelCatalogUnavailable": "Չհաջողվեց բեռնել մոդելները։"
+  "modelCatalogUnavailable": "Չհաջողվեց բեռնել մոդելները։",
+  "interactiveReview": "Ինտերակտիվ ստուգում",
+  "interactiveReviewHelp": "Codex-ը ստուգում է սևագիրը, երբ դադարեցնում եք մուտքագրումը։",
+  "proxy": "Պրոքսի",
+  "proxyOff": "Անջատված",
+  "proxyProtocol": "Արձանագրություն",
+  "proxyAddress": "Սերվերի հասցե",
+  "proxyUser": "Օգտանուն",
+  "proxyKey": "Բանալի կամ գաղտնաբառ",
+  "proxyError": "Ստուգեք պրոքսիի կարգավորումները։",
+  "remove": "Հեռացնել"
 }

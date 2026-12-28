@@ -66,5 +66,15 @@
   "loginError": "无法更改登录启动设置。",
   "reasoningEffort": "推理强度",
   "refreshModels": "刷新模型列表",
-  "modelCatalogUnavailable": "无法加载模型。"
+  "modelCatalogUnavailable": "无法加载模型。",
+  "interactiveReview": "交互式审阅",
+  "interactiveReviewHelp": "暂停输入时，Codex 会检查草稿。",
+  "proxy": "代理",
+  "proxyOff": "关闭",
+  "proxyProtocol": "协议",
+  "proxyAddress": "服务器地址",
+  "proxyUser": "用户名",
+  "proxyKey": "密钥或密码",
+  "proxyError": "请检查代理设置。",
+  "remove": "移除"
 }

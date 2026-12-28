@@ -66,5 +66,15 @@
   "loginError": "Kon nie die outomatiese aanvang verander nie.",
   "reasoningEffort": "Redeneervlak",
   "refreshModels": "Herlaai modelle",
-  "modelCatalogUnavailable": "Kon nie modelle laai nie."
+  "modelCatalogUnavailable": "Kon nie modelle laai nie.",
+  "interactiveReview": "Regstreekse hersiening",
+  "interactiveReviewHelp": "Codex gaan die konsep na wanneer jy pouseer.",
+  "proxy": "Instaanbediener",
+  "proxyOff": "Af",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Bedieneradres",
+  "proxyUser": "Gebruikersnaam",
+  "proxyKey": "Sleutel of wagwoord",
+  "proxyError": "Gaan die instaanbedienerinstellings na.",
+  "remove": "Verwyder"
 }

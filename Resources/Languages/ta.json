@@ -66,5 +66,15 @@
   "loginError": "தானியங்கு தொடக்கத்தை மாற்ற முடியவில்லை.",
   "reasoningEffort": "பகுத்தறிதல் நிலை",
   "refreshModels": "மாதிரிகளைப் புதுப்பி",
-  "modelCatalogUnavailable": "மாதிரிகளை ஏற்ற முடியவில்லை."
+  "modelCatalogUnavailable": "மாதிரிகளை ஏற்ற முடியவில்லை.",
+  "interactiveReview": "ஊடாடும் திருத்தம்",
+  "interactiveReviewHelp": "தட்டச்சை நிறுத்தும்போது Codex வரைவைச் சரிபார்க்கும்.",
+  "proxy": "பதிலி",
+  "proxyOff": "முடக்கம்",
+  "proxyProtocol": "நெறிமுறை",
+  "proxyAddress": "சேவையக முகவரி",
+  "proxyUser": "பயனர் பெயர்",
+  "proxyKey": "விசை அல்லது கடவுச்சொல்",
+  "proxyError": "பதிலி அமைப்புகளைச் சரிபார்க்கவும்.",
+  "remove": "அகற்று"
 }

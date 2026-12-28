@@ -33,7 +33,7 @@ final class RewriteStore: ObservableObject {
     }
 
     enum SettingsSection: CaseIterable {
-        case general, language, input, prompts, cli
+        case general, language, input, prompts, cli, proxy
 
         var title: TextKey {
             switch self {
@@ -42,6 +42,7 @@ final class RewriteStore: ObservableObject {
             case .input: .input
             case .prompts: .prompts
             case .cli: .cli
+            case .proxy: .proxy
             }
         }
     }
@@ -73,6 +74,10 @@ final class RewriteStore: ObservableObject {
     @Published var autoInsert: Bool {
         didSet { preferences.set(autoInsert, forKey: "autoInsertAfterReturn") }
     }
+    @Published var interactiveReview: Bool {
+        didSet { preferences.set(interactiveReview, forKey: "interactiveReview") }
+    }
+    @Published private(set) var proxySettings: ProxySettings
     @Published private(set) var accessibilityAllowed = false
     @Published private(set) var startAtLogin = false
     @Published private(set) var loginNeedsApproval = false
@@ -142,6 +147,13 @@ final class RewriteStore: ObservableObject {
         let size = preferences.object(forKey: "messageFontSize") as? Int ?? 14
         fontSize = Self.fontSizes.contains(size) ? size : 14
         autoInsert = preferences.bool(forKey: "autoInsertAfterReturn")
+        interactiveReview = preferences.bool(forKey: "interactiveReview")
+        if let data = preferences.data(forKey: "proxySettings") {
+            // Keep the CLI blocked if a previously saved routing policy cannot be loaded.
+            proxySettings = (try? JSONDecoder().decode(ProxySettings.self, from: data)) ?? ProxySettings(activeID: UUID())
+        } else {
+            proxySettings = ProxySettings()
+        }
         tone = preferences.string(forKey: "tone").flatMap(Tone.init(rawValue:)) ?? .informal
     }
 
@@ -175,6 +187,32 @@ final class RewriteStore: ObservableObject {
     var visibleResult: String {
         guard let selection else { return "" }
         return showingOriginal ? selection.original : selection.revised
+    }
+
+    var reviewsSpelling: Bool { interactiveReview && canDictate && draftMode == .edit }
+
+    var reviewRequest: LiveReview.Request? {
+        let length = draft.utf16.count
+        guard reviewsSpelling, usesCodex, (16...LiveReview.maxLength).contains(length),
+              draft.split(whereSeparator: \.isWhitespace).count >= 3 else { return nil }
+        return LiveReview.Request(text: draft, tone: tone)
+    }
+
+    func review(_ request: LiveReview.Request) async -> LiveReview.Result? {
+        guard reviewRequest == request else { return nil }
+        let settings = cliSettings
+        let prompt = savedPrompts[.edit] ?? language.prompt(for: .edit)
+        let model = savedPromptModels[.edit] ?? PromptModelSettings()
+        let routing = proxySettings
+        let job = Task.detached(priority: .utility) {
+            try LiveReview.review(request, prompt: prompt, settings: settings, model: model,
+                                  proxy: routing.activeProfile())
+        }
+        return await withTaskCancellationHandler {
+            try? await job.value
+        } onCancel: {
+            job.cancel()
+        }
     }
 
     func open() {
@@ -298,11 +336,12 @@ final class RewriteStore: ObservableObject {
     func refreshModelCatalog() {
         guard usesCodex, modelCatalogTask == nil else { return }
         let settings = cliSettings
+        let routing = proxySettings
         loadingModels = true
         modelCatalogUnavailable = false
         modelCatalogTask = Task { [weak self] in
             let request = Task.detached(priority: .userInitiated) {
-                try CodexModelCatalog.load(settings: settings)
+                try CodexModelCatalog.load(settings: settings, proxy: routing.activeProfile())
             }
             let result = await withTaskCancellationHandler {
                 await request.result
@@ -335,17 +374,63 @@ final class RewriteStore: ObservableObject {
 
     func saveCLI() {
         if cliSettings.provider != cliDraft.provider || cliSettings.executable != cliDraft.executable {
-            modelCatalogTask?.cancel()
-            modelCatalogTask = nil
-            codexModels = []
-            loadingModels = false
-            modelCatalogUnavailable = false
+            invalidateModelCatalog()
         }
         cliSettings = cliDraft
         if let data = try? JSONEncoder().encode(cliSettings) {
             preferences.set(data, forKey: "cliSettings")
         }
         backToMessage()
+    }
+
+    func selectProxy(_ id: UUID?) {
+        guard !isProcessing else { return }
+        proxySettings.activeID = id
+        saveProxySettings()
+    }
+
+    func saveProxy(_ profile: ProxyProfile, credential: String, clearCredential: Bool) throws {
+        guard !isProcessing else { throw ProxyFailure.unavailable }
+        var profile = profile
+        profile.address = profile.address.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.username = profile.username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let previous = proxySettings.profiles.first { $0.id == profile.id }
+        let keep = credential.isEmpty && !clearCredential && previous?.hasCredential == true
+            && previous?.transport == profile.transport && previous?.address == profile.address
+            && previous?.username == profile.username
+        try profile.validate(credential: keep ? "stored" : credential)
+        if !keep { try ProxyKeychain.save(credential, for: profile.id) }
+        profile.hasCredential = keep || !credential.isEmpty
+        if let index = proxySettings.profiles.firstIndex(where: { $0.id == profile.id }) {
+            proxySettings.profiles[index] = profile
+        } else {
+            proxySettings.profiles.append(profile)
+        }
+        proxySettings.activeID = profile.id
+        saveProxySettings()
+    }
+
+    func removeProxy(_ profile: ProxyProfile) throws {
+        guard !isProcessing else { throw ProxyFailure.unavailable }
+        if profile.hasCredential { try ProxyKeychain.save("", for: profile.id) }
+        proxySettings.profiles.removeAll { $0.id == profile.id }
+        if proxySettings.activeID == profile.id { proxySettings.activeID = nil }
+        saveProxySettings()
+    }
+
+    private func saveProxySettings() {
+        if let data = try? JSONEncoder().encode(proxySettings) {
+            preferences.set(data, forKey: "proxySettings")
+        }
+        invalidateModelCatalog()
+    }
+
+    private func invalidateModelCatalog() {
+        modelCatalogTask?.cancel()
+        modelCatalogTask = nil
+        codexModels = []
+        loadingModels = false
+        modelCatalogUnavailable = false
     }
 
     private static func promptKey(_ mode: RewriteMode) -> String {
@@ -403,13 +488,15 @@ final class RewriteStore: ObservableObject {
     }
 
     func cliError(_ error: Error) -> String {
-        (error as? CodexCLI.Failure)?.description(in: language) ?? language.text(.cliError)
+        if error is ProxyFailure { return language.text(.proxyError) }
+        return (error as? CodexCLI.Failure)?.description(in: language) ?? language.text(.cliError)
     }
 
     private func process(_ original: String, mode: RewriteMode,
                          completion: @escaping (Result<ProcessedMessage, Error>) -> Void) {
         let prompt = savedPrompts[mode] ?? language.prompt(for: mode)
         let settings = cliSettings
+        let routing = proxySettings
         let model = savedPromptModels[mode] ?? PromptModelSettings()
         let tone = tone
         isProcessing = true
@@ -417,7 +504,8 @@ final class RewriteStore: ObservableObject {
             let result: Result<ProcessedMessage, Error>
             do {
                 let revised = try await Task.detached(priority: .userInitiated) {
-                    try CodexCLI.rewrite(original, prompt: prompt, tone: tone, mode: mode, settings: settings, model: model)
+                    try CodexCLI.rewrite(original, prompt: prompt, tone: tone, mode: mode, settings: settings,
+                                         model: model, proxy: routing.activeProfile())
                 }.value
                 let entry = HistoryEntry(original: original, revised: revised, tone: tone, mode: mode)
                 history.insert(entry, at: 0)

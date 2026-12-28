@@ -66,5 +66,15 @@
   "loginError": "Tetapan mula semasa log masuk tidak dapat diubah.",
   "reasoningEffort": "Tahap penaakulan",
   "refreshModels": "Muat semula model",
-  "modelCatalogUnavailable": "Model tidak dapat dimuatkan."
+  "modelCatalogUnavailable": "Model tidak dapat dimuatkan.",
+  "interactiveReview": "Semakan interaktif",
+  "interactiveReviewHelp": "Codex menyemak draf apabila anda berhenti menaip seketika.",
+  "proxy": "Proksi",
+  "proxyOff": "Dimatikan",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Alamat pelayan",
+  "proxyUser": "Nama pengguna",
+  "proxyKey": "Kunci atau kata laluan",
+  "proxyError": "Semak tetapan proksi.",
+  "remove": "Alih keluar"
 }

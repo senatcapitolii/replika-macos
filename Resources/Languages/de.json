@@ -66,5 +66,15 @@
   "loginError": "Der Start bei der Anmeldung konnte nicht geändert werden.",
   "reasoningEffort": "Denkaufwand",
   "refreshModels": "Modelle aktualisieren",
-  "modelCatalogUnavailable": "Modelle konnten nicht geladen werden."
+  "modelCatalogUnavailable": "Modelle konnten nicht geladen werden.",
+  "interactiveReview": "Interaktive Prüfung",
+  "interactiveReviewHelp": "Codex prüft den Entwurf, wenn du beim Tippen pausierst.",
+  "proxy": "Proxy",
+  "proxyOff": "Aus",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Serveradresse",
+  "proxyUser": "Benutzername",
+  "proxyKey": "Schlüssel oder Passwort",
+  "proxyError": "Prüfe die Proxy-Einstellungen.",
+  "remove": "Entfernen"
 }

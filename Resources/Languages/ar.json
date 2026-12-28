@@ -66,5 +66,15 @@
   "loginError": "تعذّر تغيير إعداد التشغيل عند تسجيل الدخول.",
   "reasoningEffort": "مستوى الاستدلال",
   "refreshModels": "تحديث النماذج",
-  "modelCatalogUnavailable": "تعذّر تحميل النماذج."
+  "modelCatalogUnavailable": "تعذّر تحميل النماذج.",
+  "interactiveReview": "المراجعة التفاعلية",
+  "interactiveReviewHelp": "يراجع Codex المسودة عند توقفك عن الكتابة.",
+  "proxy": "وكيل",
+  "proxyOff": "إيقاف",
+  "proxyProtocol": "البروتوكول",
+  "proxyAddress": "عنوان الخادم",
+  "proxyUser": "اسم المستخدم",
+  "proxyKey": "المفتاح أو كلمة المرور",
+  "proxyError": "تحقّق من إعدادات الوكيل.",
+  "remove": "إزالة"
 }

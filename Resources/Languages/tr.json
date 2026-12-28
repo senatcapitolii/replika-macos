@@ -66,5 +66,15 @@
   "loginError": "Otomatik başlatma değiştirilemedi.",
   "reasoningEffort": "Akıl yürütme düzeyi",
   "refreshModels": "Modelleri yenile",
-  "modelCatalogUnavailable": "Modeller yüklenemedi."
+  "modelCatalogUnavailable": "Modeller yüklenemedi.",
+  "interactiveReview": "Etkileşimli inceleme",
+  "interactiveReviewHelp": "Yazmaya ara verdiğinizde Codex taslağı inceler.",
+  "proxy": "Proxy",
+  "proxyOff": "Kapalı",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Sunucu adresi",
+  "proxyUser": "Kullanıcı adı",
+  "proxyKey": "Anahtar veya parola",
+  "proxyError": "Proxy ayarlarını kontrol edin.",
+  "remove": "Kaldır"
 }

@@ -66,5 +66,15 @@
   "loginError": "Pornirea automată nu a putut fi schimbată.",
   "reasoningEffort": "Efort de raționament",
   "refreshModels": "Reîmprospătează modelele",
-  "modelCatalogUnavailable": "Modelele nu au putut fi încărcate."
+  "modelCatalogUnavailable": "Modelele nu au putut fi încărcate.",
+  "interactiveReview": "Revizuire interactivă",
+  "interactiveReviewHelp": "Codex verifică ciorna când faci o pauză de la tastat.",
+  "proxy": "Proxy",
+  "proxyOff": "Dezactivat",
+  "proxyProtocol": "Protocol",
+  "proxyAddress": "Adresă server",
+  "proxyUser": "Nume de utilizator",
+  "proxyKey": "Cheie sau parolă",
+  "proxyError": "Verifică setările proxy.",
+  "remove": "Elimină"
 }

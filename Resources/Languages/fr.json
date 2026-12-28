@@ -66,5 +66,15 @@
   "loginError": "Impossible de modifier le lancement à l’ouverture.",
   "reasoningEffort": "Effort de raisonnement",
   "refreshModels": "Actualiser les modèles",
-  "modelCatalogUnavailable": "Impossible de charger les modèles."
+  "modelCatalogUnavailable": "Impossible de charger les modèles.",
+  "interactiveReview": "Révision interactive",
+  "interactiveReviewHelp": "Codex révise le brouillon lorsque vous cessez de taper.",
+  "proxy": "Proxy",
+  "proxyOff": "Désactivé",
+  "proxyProtocol": "Protocole",
+  "proxyAddress": "Adresse du serveur",
+  "proxyUser": "Nom d’utilisateur",
+  "proxyKey": "Clé ou mot de passe",
+  "proxyError": "Vérifiez les réglages du proxy.",
+  "remove": "Supprimer"
 }

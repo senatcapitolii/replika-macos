@@ -66,5 +66,15 @@
   "loginError": "No se pudo cambiar el inicio automático.",
   "reasoningEffort": "Esfuerzo de razonamiento",
   "refreshModels": "Actualizar modelos",
-  "modelCatalogUnavailable": "No se pudieron cargar los modelos."
+  "modelCatalogUnavailable": "No se pudieron cargar los modelos.",
+  "interactiveReview": "Revisión interactiva",
+  "interactiveReviewHelp": "Codex revisa el borrador cuando dejas de escribir.",
+  "proxy": "Proxy",
+  "proxyOff": "Desactivado",
+  "proxyProtocol": "Protocolo",
+  "proxyAddress": "Dirección del servidor",
+  "proxyUser": "Nombre de usuario",
+  "proxyKey": "Clave o contraseña",
+  "proxyError": "Revisa la configuración del proxy.",
+  "remove": "Eliminar"
 }

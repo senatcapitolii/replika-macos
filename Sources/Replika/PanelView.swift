@@ -5,6 +5,7 @@ struct PanelView: View {
     let submitWithReturn: () -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var liveResult: LiveReview.Result?
 
     static let size = CGSize(width: 462, height: 346)
 
@@ -85,6 +86,20 @@ struct PanelView: View {
     }
 
     private var message: some View {
+        let request = store.reviewRequest
+        return messageBody
+            .task(id: request) {
+                liveResult = nil
+                guard let request else { return }
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
+                let result = await store.review(request)
+                guard !Task.isCancelled, request == store.reviewRequest else { return }
+                liveResult = result
+            }
+    }
+
+    private var messageBody: some View {
         VStack(spacing: 10) {
             messageField
                 .frame(maxHeight: .infinity)
@@ -128,6 +143,9 @@ struct PanelView: View {
                         followsText: store.voicePhase != nil,
                         accessibilityName: t(.empty),
                         fontSize: CGFloat(store.fontSize),
+                        liveSpelling: store.reviewsSpelling,
+                        improvements: liveResult?.request == store.reviewRequest ? liveResult?.annotations ?? [] : [],
+                        replacementTitle: t(.edit),
                         onChange: store.draftChanged,
                         onSubmit: submitWithReturn
                     )
@@ -135,7 +153,7 @@ struct PanelView: View {
                         Text(store.voicePhase == nil ? t(.empty) : t(.dictate))
                             .font(.system(size: CGFloat(store.fontSize)))
                             .foregroundStyle(.secondary)
-                            .padding(.top, 1)
+                            .padding(.top, store.reviewsSpelling ? 8 : 1)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
@@ -327,6 +345,7 @@ struct PanelView: View {
             case .input: inputSettings
             case .prompts: promptSettings
             case .cli: cliSettings
+            case .proxy: ProxyPanel(store: store)
             }
         }
         .padding(16)
@@ -358,7 +377,7 @@ struct PanelView: View {
     }
 
     private var inputSettings: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Text(t(.fontSize)).accessibilityHidden(true)
                 Slider(value: Binding(
@@ -378,6 +397,9 @@ struct PanelView: View {
                 .frame(height: 34, alignment: .leading)
             Toggle(t(.autoInsert), isOn: $store.autoInsert)
                 .toggleStyle(.checkbox)
+            Toggle(t(.interactiveReview), isOn: $store.interactiveReview)
+                .toggleStyle(.checkbox)
+                .help(t(.interactiveReviewHelp))
             if !store.accessibilityAllowed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(t(.accessibilityNeeded))

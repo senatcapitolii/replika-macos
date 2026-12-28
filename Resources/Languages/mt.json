@@ -66,5 +66,15 @@
   "loginError": "L-istartjar awtomatiku ma setax jinbidel.",
   "reasoningEffort": "Livell ta’ raġunament",
   "refreshModels": "Aġġorna l-mudelli",
-  "modelCatalogUnavailable": "Ma setgħux jitgħabbew il-mudelli."
+  "modelCatalogUnavailable": "Ma setgħux jitgħabbew il-mudelli.",
+  "interactiveReview": "Reviżjoni interattiva",
+  "interactiveReviewHelp": "Codex jirrevedi l-abbozz meta tieqaf tittajpja.",
+  "proxy": "Prokura",
+  "proxyOff": "Mitfi",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Indirizz tas-server",
+  "proxyUser": "Isem tal-utent",
+  "proxyKey": "Ċavetta jew password",
+  "proxyError": "Iċċekkja s-settings tal-prokura.",
+  "remove": "Neħħi"
 }

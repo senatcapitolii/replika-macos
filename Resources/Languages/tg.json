@@ -66,5 +66,15 @@
   "loginError": "Оғози худкор тағйир дода нашуд.",
   "reasoningEffort": "Сатҳи мулоҳиза",
   "refreshModels": "Навсозии моделҳо",
-  "modelCatalogUnavailable": "Бор кардани моделҳо муяссар нашуд."
+  "modelCatalogUnavailable": "Бор кардани моделҳо муяссар нашуд.",
+  "interactiveReview": "Санҷиши интерактивӣ",
+  "interactiveReviewHelp": "Ҳангоми таваққуфи навиштан Codex пешнависро месанҷад.",
+  "proxy": "Прокси",
+  "proxyOff": "Хомӯш",
+  "proxyProtocol": "Протокол",
+  "proxyAddress": "Нишонии сервер",
+  "proxyUser": "Номи корбар",
+  "proxyKey": "Калид ё рамз",
+  "proxyError": "Танзимоти проксиро санҷед.",
+  "remove": "Нест кардан"
 }

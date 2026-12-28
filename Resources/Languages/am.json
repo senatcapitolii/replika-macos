@@ -66,5 +66,15 @@
   "loginError": "ራስ-ሰር መነሳትን መቀየር አልተቻለም።",
   "reasoningEffort": "የማመዛዘን ደረጃ",
   "refreshModels": "ሞዴሎችን አድስ",
-  "modelCatalogUnavailable": "ሞዴሎቹን መጫን አልተቻለም።"
+  "modelCatalogUnavailable": "ሞዴሎቹን መጫን አልተቻለም።",
+  "interactiveReview": "ቀጥታ ግምገማ",
+  "interactiveReviewHelp": "ሲያርፉ Codex ረቂቁን ይመረምራል።",
+  "proxy": "ፕሮክሲ",
+  "proxyOff": "ጠፍቷል",
+  "proxyProtocol": "ፕሮቶኮል",
+  "proxyAddress": "የአገልጋይ አድራሻ",
+  "proxyUser": "የተጠቃሚ ስም",
+  "proxyKey": "ቁልፍ ወይም የይለፍ ቃል",
+  "proxyError": "የፕሮክሲ ቅንብሮቹን ያረጋግጡ።",
+  "remove": "አስወግድ"
 }

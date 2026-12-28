@@ -66,5 +66,15 @@
   "loginError": "સ્વચાલિત શરૂઆત બદલી શકાઈ નહીં.",
   "reasoningEffort": "તર્કનું સ્તર",
   "refreshModels": "મોડલ રિફ્રેશ કરો",
-  "modelCatalogUnavailable": "મોડલ લોડ કરી શકાયાં નહીં."
+  "modelCatalogUnavailable": "મોડલ લોડ કરી શકાયાં નહીં.",
+  "interactiveReview": "ઇન્ટરેક્ટિવ સમીક્ષા",
+  "interactiveReviewHelp": "ટાઇપ કરતાં વિરામ લો ત્યારે Codex ડ્રાફ્ટ તપાસે છે.",
+  "proxy": "પ્રોક્સી",
+  "proxyOff": "બંધ",
+  "proxyProtocol": "પ્રોટોકોલ",
+  "proxyAddress": "સર્વરનું સરનામું",
+  "proxyUser": "વપરાશકર્તાનામ",
+  "proxyKey": "કી અથવા પાસવર્ડ",
+  "proxyError": "પ્રોક્સી સેટિંગ્સ તપાસો.",
+  "remove": "દૂર કરો"
 }

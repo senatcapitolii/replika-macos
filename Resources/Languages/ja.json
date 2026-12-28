@@ -66,5 +66,15 @@
   "loginError": "ログイン時の起動を変更できませんでした。",
   "reasoningEffort": "推論レベル",
   "refreshModels": "モデル一覧を更新",
-  "modelCatalogUnavailable": "モデルを読み込めませんでした。"
+  "modelCatalogUnavailable": "モデルを読み込めませんでした。",
+  "interactiveReview": "入力中にチェック",
+  "interactiveReviewHelp": "入力を一時停止すると、Codexが下書きを確認します。",
+  "proxy": "プロキシ",
+  "proxyOff": "オフ",
+  "proxyProtocol": "プロトコル",
+  "proxyAddress": "サーバーアドレス",
+  "proxyUser": "ユーザー名",
+  "proxyKey": "キーまたはパスワード",
+  "proxyError": "プロキシ設定を確認してください。",
+  "remove": "削除"
 }

@@ -66,5 +66,15 @@
   "loginError": "Impossibile modificare l’avvio al login.",
   "reasoningEffort": "Sforzo di ragionamento",
   "refreshModels": "Aggiorna i modelli",
-  "modelCatalogUnavailable": "Impossibile caricare i modelli."
+  "modelCatalogUnavailable": "Impossibile caricare i modelli.",
+  "interactiveReview": "Revisione interattiva",
+  "interactiveReviewHelp": "Codex rivede la bozza quando smetti di digitare.",
+  "proxy": "Proxy",
+  "proxyOff": "Disattivato",
+  "proxyProtocol": "Protocollo",
+  "proxyAddress": "Indirizzo del server",
+  "proxyUser": "Nome utente",
+  "proxyKey": "Chiave o password",
+  "proxyError": "Controlla le impostazioni del proxy.",
+  "remove": "Rimuovi"
 }

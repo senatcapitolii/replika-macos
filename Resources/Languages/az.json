@@ -66,5 +66,15 @@
   "loginError": "Avtomatik başlatmanı dəyişmək mümkün olmadı.",
   "reasoningEffort": "Düşünmə səviyyəsi",
   "refreshModels": "Modelləri yenilə",
-  "modelCatalogUnavailable": "Modelləri yükləmək mümkün olmadı."
+  "modelCatalogUnavailable": "Modelləri yükləmək mümkün olmadı.",
+  "interactiveReview": "İnteraktiv yoxlama",
+  "interactiveReviewHelp": "Yazmağa fasilə verdikdə Codex qaralamanı yoxlayır.",
+  "proxy": "Proksi",
+  "proxyOff": "Söndürülüb",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Server ünvanı",
+  "proxyUser": "İstifadəçi adı",
+  "proxyKey": "Açar və ya parol",
+  "proxyError": "Proksi ayarlarını yoxlayın.",
+  "remove": "Sil"
 }

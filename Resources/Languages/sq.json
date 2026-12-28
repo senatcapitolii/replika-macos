@@ -66,5 +66,15 @@
   "loginError": "Nuk u ndryshua nisja automatike.",
   "reasoningEffort": "Niveli i arsyetimit",
   "refreshModels": "Rifresko modelet",
-  "modelCatalogUnavailable": "Modelet nuk u ngarkuan."
+  "modelCatalogUnavailable": "Modelet nuk u ngarkuan.",
+  "interactiveReview": "Rishikim ndërveprues",
+  "interactiveReviewHelp": "Codex shqyrton draftin kur ndalon së shkruari.",
+  "proxy": "Përfaqësues",
+  "proxyOff": "Joaktiv",
+  "proxyProtocol": "Protokolli",
+  "proxyAddress": "Adresa e serverit",
+  "proxyUser": "Emri i përdoruesit",
+  "proxyKey": "Çelësi ose fjalëkalimi",
+  "proxyError": "Kontrollo cilësimet e përfaqësuesit.",
+  "remove": "Hiqe"
 }

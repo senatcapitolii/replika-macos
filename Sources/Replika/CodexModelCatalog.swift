@@ -26,7 +26,7 @@ enum CodexModelCatalog {
         let nextCursor: String?
     }
 
-    static func load(settings: CLISettings) throws -> [CodexModel] {
+    static func load(settings: CLISettings, proxy: ProxyProfile? = nil) throws -> [CodexModel] {
         let executable = try CodexCLI.configuredExecutable(for: settings)
         let process = Process()
         let input = Pipe()
@@ -45,6 +45,8 @@ enum CodexModelCatalog {
         let reader = output.fileHandleForReading
         // The server can exit between requests, for example when a CLI version lacks app-server.
         guard fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1) != -1 else { throw CodexCLI.Failure.noOutput }
+        let relay = try CodexProxy.constrain(process, to: proxy)
+        defer { relay?.stop() }
         try process.run()
         defer {
             try? writer.close()

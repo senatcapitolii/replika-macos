@@ -66,5 +66,15 @@
   "loginError": "Не ўдалося змяніць аўтазапуск.",
   "reasoningEffort": "Узровень разважання",
   "refreshModels": "Абнавіць мадэлі",
-  "modelCatalogUnavailable": "Не ўдалося загрузіць мадэлі."
+  "modelCatalogUnavailable": "Не ўдалося загрузіць мадэлі.",
+  "interactiveReview": "Інтэрактыўная праверка",
+  "interactiveReviewHelp": "Codex правярае чарнавік падчас паўзы ў наборы.",
+  "proxy": "Проксі",
+  "proxyOff": "Выключана",
+  "proxyProtocol": "Пратакол",
+  "proxyAddress": "Адрас сервера",
+  "proxyUser": "Імя карыстальніка",
+  "proxyKey": "Ключ або пароль",
+  "proxyError": "Праверце налады проксі.",
+  "remove": "Выдаліць"
 }

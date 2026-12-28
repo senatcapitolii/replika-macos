@@ -66,5 +66,15 @@
   "loginError": "Spúšťanie pri prihlásení sa nepodarilo zmeniť.",
   "reasoningEffort": "Úroveň uvažovania",
   "refreshModels": "Obnoviť modely",
-  "modelCatalogUnavailable": "Modely sa nepodarilo načítať."
+  "modelCatalogUnavailable": "Modely sa nepodarilo načítať.",
+  "interactiveReview": "Interaktívna kontrola",
+  "interactiveReviewHelp": "Codex skontroluje koncept, keď prestanete písať.",
+  "proxy": "Proxy",
+  "proxyOff": "Vypnuté",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Adresa servera",
+  "proxyUser": "Meno používateľa",
+  "proxyKey": "Kľúč alebo heslo",
+  "proxyError": "Skontrolujte nastavenia proxy.",
+  "remove": "Odstrániť"
 }

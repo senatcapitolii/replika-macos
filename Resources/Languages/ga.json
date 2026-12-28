@@ -66,5 +66,15 @@
   "loginError": "Níorbh fhéidir an tosú uathoibríoch a athrú.",
   "reasoningEffort": "Leibhéal réasúnaíochta",
   "refreshModels": "Athnuaigh samhlacha",
-  "modelCatalogUnavailable": "Níorbh fhéidir na samhlacha a lódáil."
+  "modelCatalogUnavailable": "Níorbh fhéidir na samhlacha a lódáil.",
+  "interactiveReview": "Athbhreithniú idirghníomhach",
+  "interactiveReviewHelp": "Seiceálann Codex an dréacht nuair a ghlacann tú sos ón gclóscríobh.",
+  "proxy": "Seachfhreastalaí",
+  "proxyOff": "Múchta",
+  "proxyProtocol": "Prótacal",
+  "proxyAddress": "Seoladh freastalaí",
+  "proxyUser": "Ainm úsáideora",
+  "proxyKey": "Eochair nó pasfhocal",
+  "proxyError": "Seiceáil socruithe an tseachfhreastalaí.",
+  "remove": "Bain"
 }

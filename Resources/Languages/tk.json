@@ -66,5 +66,15 @@
   "loginError": "Awtomatik başlangyjy üýtgedip bolmady.",
   "reasoningEffort": "Pikirleniş derejesi",
   "refreshModels": "Modelleri täzele",
-  "modelCatalogUnavailable": "Modelleri ýükläp bolmady."
+  "modelCatalogUnavailable": "Modelleri ýükläp bolmady.",
+  "interactiveReview": "Interaktiw barlag",
+  "interactiveReviewHelp": "Ýazmaga arakesme bereniňizde Codex garalamany barlaýar.",
+  "proxy": "Proksi",
+  "proxyOff": "Öçürilen",
+  "proxyProtocol": "Teswirnama",
+  "proxyAddress": "Serwer salgysy",
+  "proxyUser": "Ulanyjy ady",
+  "proxyKey": "Açar ýa-da parol",
+  "proxyError": "Proksi sazlamalaryny barlaň.",
+  "remove": "Aýyr"
 }

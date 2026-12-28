@@ -66,5 +66,15 @@
   "loginError": "Nije moguće promijeniti automatsko pokretanje.",
   "reasoningEffort": "Nivo zaključivanja",
   "refreshModels": "Osvježi modele",
-  "modelCatalogUnavailable": "Modeli se nisu mogli učitati."
+  "modelCatalogUnavailable": "Modeli se nisu mogli učitati.",
+  "interactiveReview": "Interaktivna provjera",
+  "interactiveReviewHelp": "Codex provjerava nacrt kada zastanete pri pisanju.",
+  "proxy": "Proxy",
+  "proxyOff": "Isključeno",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Adresa servera",
+  "proxyUser": "Korisničko ime",
+  "proxyKey": "Ključ ili lozinka",
+  "proxyError": "Provjerite postavke proxyja.",
+  "remove": "Ukloni"
 }

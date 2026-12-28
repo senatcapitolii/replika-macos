@@ -66,5 +66,15 @@
   "loginError": "Automaatkäivitust ei õnnestunud muuta.",
   "reasoningEffort": "Arutlemise tase",
   "refreshModels": "Värskenda mudeleid",
-  "modelCatalogUnavailable": "Mudeleid ei saanud laadida."
+  "modelCatalogUnavailable": "Mudeleid ei saanud laadida.",
+  "interactiveReview": "Interaktiivne kontroll",
+  "interactiveReviewHelp": "Codex vaatab mustandi üle, kui teed kirjutamises pausi.",
+  "proxy": "Puhverserver",
+  "proxyOff": "Väljas",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Serveri aadress",
+  "proxyUser": "Kasutajanimi",
+  "proxyKey": "Võti või parool",
+  "proxyError": "Kontrolli puhverserveri seadeid.",
+  "remove": "Eemalda"
 }

@@ -66,5 +66,15 @@
   "loginError": "ಸ್ವಯಂಚಾಲಿತ ಆರಂಭವನ್ನು ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ.",
   "reasoningEffort": "ತಾರ್ಕಿಕ ಚಿಂತನೆಯ ಮಟ್ಟ",
   "refreshModels": "ಮಾದರಿಗಳನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ",
-  "modelCatalogUnavailable": "ಮಾದರಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+  "modelCatalogUnavailable": "ಮಾದರಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+  "interactiveReview": "ಸಂವಾದಾತ್ಮಕ ಪರಿಶೀಲನೆ",
+  "interactiveReviewHelp": "ಟೈಪಿಂಗ್ ನಿಲ್ಲಿಸಿದಾಗ Codex ಕರಡನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+  "proxy": "ಪ್ರಾಕ್ಸಿ",
+  "proxyOff": "ಆಫ್",
+  "proxyProtocol": "ಪ್ರೋಟೋಕಾಲ್",
+  "proxyAddress": "ಸರ್ವರ್ ವಿಳಾಸ",
+  "proxyUser": "ಬಳಕೆದಾರರ ಹೆಸರು",
+  "proxyKey": "ಕೀ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್",
+  "proxyError": "ಪ್ರಾಕ್ಸಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "remove": "ತೆಗೆದುಹಾಕಿ"
 }

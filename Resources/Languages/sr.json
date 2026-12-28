@@ -66,5 +66,15 @@
   "loginError": "Није могуће променити аутоматско покретање.",
   "reasoningEffort": "Ниво закључивања",
   "refreshModels": "Освежи моделе",
-  "modelCatalogUnavailable": "Модели нису могли да се учитају."
+  "modelCatalogUnavailable": "Модели нису могли да се учитају.",
+  "interactiveReview": "Интерактивна провера",
+  "interactiveReviewHelp": "Codex прегледа нацрт када застанете са куцањем.",
+  "proxy": "Прокси",
+  "proxyOff": "Искључено",
+  "proxyProtocol": "Протокол",
+  "proxyAddress": "Адреса сервера",
+  "proxyUser": "Корисничко име",
+  "proxyKey": "Кључ или лозинка",
+  "proxyError": "Проверите подешавања проксија.",
+  "remove": "Уклони"
 }

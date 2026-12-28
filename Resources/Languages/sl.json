@@ -66,5 +66,15 @@
   "loginError": "Samodejnega zagona ni bilo mogoče spremeniti.",
   "reasoningEffort": "Raven sklepanja",
   "refreshModels": "Osveži modele",
-  "modelCatalogUnavailable": "Modelov ni bilo mogoče naložiti."
+  "modelCatalogUnavailable": "Modelov ni bilo mogoče naložiti.",
+  "interactiveReview": "Interaktivni pregled",
+  "interactiveReviewHelp": "Codex pregleda osnutek, ko prenehate tipkati.",
+  "proxy": "Posredniški strežnik",
+  "proxyOff": "Izklopljeno",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Naslov strežnika",
+  "proxyUser": "Uporabniško ime",
+  "proxyKey": "Ključ ali geslo",
+  "proxyError": "Preverite nastavitve posredniškega strežnika.",
+  "remove": "Odstrani"
 }

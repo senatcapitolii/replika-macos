@@ -66,5 +66,15 @@
   "loginError": "Ezin izan da abio automatikoa aldatu.",
   "reasoningEffort": "Arrazoiketa-maila",
   "refreshModels": "Freskatu ereduak",
-  "modelCatalogUnavailable": "Ezin izan dira ereduak kargatu."
+  "modelCatalogUnavailable": "Ezin izan dira ereduak kargatu.",
+  "interactiveReview": "Berrikuspen interaktiboa",
+  "interactiveReviewHelp": "Codexek zirriborroa berrikusten du idazteari uzten diozunean.",
+  "proxy": "Proxya",
+  "proxyOff": "Desaktibatuta",
+  "proxyProtocol": "Protokoloa",
+  "proxyAddress": "Zerbitzariaren helbidea",
+  "proxyUser": "Erabiltzaile-izena",
+  "proxyKey": "Gakoa edo pasahitza",
+  "proxyError": "Egiaztatu proxyaren ezarpenak.",
+  "remove": "Kendu"
 }

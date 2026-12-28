@@ -66,5 +66,15 @@
   "loginError": "Hindi nabago ang awtomatikong pagsisimula.",
   "reasoningEffort": "Antas ng pangangatwiran",
   "refreshModels": "I-refresh ang mga modelo",
-  "modelCatalogUnavailable": "Hindi ma-load ang mga modelo."
+  "modelCatalogUnavailable": "Hindi ma-load ang mga modelo.",
+  "interactiveReview": "Interaktibong pagsusuri",
+  "interactiveReviewHelp": "Sinusuri ng Codex ang draft kapag huminto ka sa pag-type.",
+  "proxy": "Proxy",
+  "proxyOff": "Naka-off",
+  "proxyProtocol": "Protocol",
+  "proxyAddress": "Address ng server",
+  "proxyUser": "Username",
+  "proxyKey": "Key o password",
+  "proxyError": "Suriin ang mga setting ng proxy.",
+  "remove": "Alisin"
 }

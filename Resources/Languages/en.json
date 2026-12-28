@@ -66,5 +66,15 @@
   "loginError": "Could not change the login item.",
   "reasoningEffort": "Reasoning effort",
   "refreshModels": "Refresh models",
-  "modelCatalogUnavailable": "Could not load models."
+  "modelCatalogUnavailable": "Could not load models.",
+  "interactiveReview": "Interactive review",
+  "interactiveReviewHelp": "Codex reviews the draft when you pause typing.",
+  "proxy": "Proxy",
+  "proxyOff": "Off",
+  "proxyProtocol": "Protocol",
+  "proxyAddress": "Server address",
+  "proxyUser": "Username",
+  "proxyKey": "Key or password",
+  "proxyError": "Check the proxy settings.",
+  "remove": "Remove"
 }

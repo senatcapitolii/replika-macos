@@ -66,5 +66,15 @@
   "loginError": "Автоматичното стартиране не може да се промени.",
   "reasoningEffort": "Ниво на разсъждение",
   "refreshModels": "Обновяване на моделите",
-  "modelCatalogUnavailable": "Моделите не можаха да се заредят."
+  "modelCatalogUnavailable": "Моделите не можаха да се заредят.",
+  "interactiveReview": "Интерактивна проверка",
+  "interactiveReviewHelp": "Codex проверява черновата при пауза в писането.",
+  "proxy": "Прокси",
+  "proxyOff": "Изключено",
+  "proxyProtocol": "Протокол",
+  "proxyAddress": "Адрес на сървъра",
+  "proxyUser": "Потребителско име",
+  "proxyKey": "Ключ или парола",
+  "proxyError": "Проверете настройките на проксито.",
+  "remove": "Премахване"
 }

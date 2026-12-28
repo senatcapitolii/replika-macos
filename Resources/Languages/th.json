@@ -66,5 +66,15 @@
   "loginError": "ไม่สามารถเปลี่ยนการเริ่มต้นอัตโนมัติได้",
   "reasoningEffort": "ระดับการให้เหตุผล",
   "refreshModels": "รีเฟรชโมเดล",
-  "modelCatalogUnavailable": "ไม่สามารถโหลดโมเดลได้"
+  "modelCatalogUnavailable": "ไม่สามารถโหลดโมเดลได้",
+  "interactiveReview": "ตรวจสอบขณะพิมพ์",
+  "interactiveReviewHelp": "Codex จะตรวจร่างเมื่อคุณหยุดพิมพ์ชั่วคราว",
+  "proxy": "พร็อกซี",
+  "proxyOff": "ปิด",
+  "proxyProtocol": "โปรโตคอล",
+  "proxyAddress": "ที่อยู่เซิร์ฟเวอร์",
+  "proxyUser": "ชื่อผู้ใช้",
+  "proxyKey": "คีย์หรือรหัสผ่าน",
+  "proxyError": "ตรวจสอบการตั้งค่าพร็อกซี",
+  "remove": "นำออก"
 }

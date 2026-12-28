@@ -66,5 +66,15 @@
   "loginError": "Start vid inloggning kunde inte ändras.",
   "reasoningEffort": "Resonemangsnivå",
   "refreshModels": "Uppdatera modeller",
-  "modelCatalogUnavailable": "Det gick inte att läsa in modellerna."
+  "modelCatalogUnavailable": "Det gick inte att läsa in modellerna.",
+  "interactiveReview": "Interaktiv granskning",
+  "interactiveReviewHelp": "Codex granskar utkastet när du tar en skrivpaus.",
+  "proxy": "Proxy",
+  "proxyOff": "Av",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Serveradress",
+  "proxyUser": "Användarnamn",
+  "proxyKey": "Nyckel eller lösenord",
+  "proxyError": "Kontrollera proxyinställningarna.",
+  "remove": "Ta bort"
 }

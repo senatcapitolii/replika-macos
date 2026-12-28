@@ -66,5 +66,15 @@
   "loginError": "ავტომატური გაშვების შეცვლა ვერ მოხერხდა.",
   "reasoningEffort": "მსჯელობის დონე",
   "refreshModels": "მოდელების განახლება",
-  "modelCatalogUnavailable": "მოდელების ჩატვირთვა ვერ მოხერხდა."
+  "modelCatalogUnavailable": "მოდელების ჩატვირთვა ვერ მოხერხდა.",
+  "interactiveReview": "ინტერაქტიული შემოწმება",
+  "interactiveReviewHelp": "აკრეფის შეჩერებისას Codex ამოწმებს მონახაზს.",
+  "proxy": "პროქსი",
+  "proxyOff": "გამორთულია",
+  "proxyProtocol": "პროტოკოლი",
+  "proxyAddress": "სერვერის მისამართი",
+  "proxyUser": "მომხმარებლის სახელი",
+  "proxyKey": "გასაღები ან პაროლი",
+  "proxyError": "შეამოწმეთ პროქსის პარამეტრები.",
+  "remove": "წაშლა"
 }

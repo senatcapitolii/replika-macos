@@ -66,5 +66,15 @@
   "loginError": "Nepavyko pakeisti automatinio paleidimo.",
   "reasoningEffort": "Samprotavimo lygis",
   "refreshModels": "Atnaujinti modelius",
-  "modelCatalogUnavailable": "Nepavyko įkelti modelių."
+  "modelCatalogUnavailable": "Nepavyko įkelti modelių.",
+  "interactiveReview": "Interaktyvi peržiūra",
+  "interactiveReviewHelp": "Kai nustoji rašyti, „Codex“ peržiūri juodraštį.",
+  "proxy": "Tarpinis serveris",
+  "proxyOff": "Išjungta",
+  "proxyProtocol": "Protokolas",
+  "proxyAddress": "Serverio adresas",
+  "proxyUser": "Naudotojo vardas",
+  "proxyKey": "Raktas arba slaptažodis",
+  "proxyError": "Patikrink tarpinio serverio nuostatas.",
+  "remove": "Pašalinti"
 }

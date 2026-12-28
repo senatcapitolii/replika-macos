@@ -66,5 +66,15 @@
   "loginError": "Spouštění při přihlášení nelze změnit.",
   "reasoningEffort": "Úroveň uvažování",
   "refreshModels": "Obnovit modely",
-  "modelCatalogUnavailable": "Modely se nepodařilo načíst."
+  "modelCatalogUnavailable": "Modely se nepodařilo načíst.",
+  "interactiveReview": "Interaktivní kontrola",
+  "interactiveReviewHelp": "Codex zkontroluje koncept, když přestanete psát.",
+  "proxy": "Proxy",
+  "proxyOff": "Vypnuto",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Adresa serveru",
+  "proxyUser": "Uživatelské jméno",
+  "proxyKey": "Klíč nebo heslo",
+  "proxyError": "Zkontrolujte nastavení proxy.",
+  "remove": "Odebrat"
 }

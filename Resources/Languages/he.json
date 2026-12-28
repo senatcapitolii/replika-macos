@@ -66,5 +66,15 @@
   "loginError": "לא ניתן היה לשנות את ההפעלה בהתחברות.",
   "reasoningEffort": "רמת החשיבה",
   "refreshModels": "רענון מודלים",
-  "modelCatalogUnavailable": "לא ניתן היה לטעון את המודלים."
+  "modelCatalogUnavailable": "לא ניתן היה לטעון את המודלים.",
+  "interactiveReview": "בדיקה אינטראקטיבית",
+  "interactiveReviewHelp": "Codex בודק את הטיוטה כשעוצרים להקליד.",
+  "proxy": "פרוקסי",
+  "proxyOff": "כבוי",
+  "proxyProtocol": "פרוטוקול",
+  "proxyAddress": "כתובת שרת",
+  "proxyUser": "שם משתמש",
+  "proxyKey": "מפתח או סיסמה",
+  "proxyError": "בדקו את הגדרות הפרוקסי.",
+  "remove": "הסרה"
 }

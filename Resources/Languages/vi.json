@@ -66,5 +66,15 @@
   "loginError": "Không thể đổi thiết lập khởi động tự động.",
   "reasoningEffort": "Mức độ suy luận",
   "refreshModels": "Làm mới các mô hình",
-  "modelCatalogUnavailable": "Không thể tải các mô hình."
+  "modelCatalogUnavailable": "Không thể tải các mô hình.",
+  "interactiveReview": "Rà soát tương tác",
+  "interactiveReviewHelp": "Codex rà soát bản nháp khi bạn tạm dừng gõ.",
+  "proxy": "Proxy",
+  "proxyOff": "Tắt",
+  "proxyProtocol": "Giao thức",
+  "proxyAddress": "Địa chỉ máy chủ",
+  "proxyUser": "Tên người dùng",
+  "proxyKey": "Khóa hoặc mật khẩu",
+  "proxyError": "Kiểm tra cài đặt proxy.",
+  "remove": "Xóa"
 }

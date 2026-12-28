@@ -8,10 +8,15 @@ struct MessageEditor: NSViewRepresentable {
     var followsText = false
     var accessibilityName = ""
     var fontSize: CGFloat = 14
+    var liveSpelling = false
+    var improvements: [EditorAnnotation] = []
+    var replacementTitle = ""
     var onChange: (String) -> Void = { _ in }
     var onSubmit: (() -> Void)?
 
-    final class Editor: NSTextView {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    final class Editor: InteractiveTextView {
         var onSubmit: (() -> Void)?
 
         override var needsPanelToBecomeKey: Bool { true }
@@ -34,7 +39,7 @@ struct MessageEditor: NSViewRepresentable {
         var requestedFocus: Int?
 
         func textDidChange(_ notification: Notification) {
-            guard let editor = notification.object as? NSTextView else { return }
+            guard let editor = notification.object as? NSTextView, !editor.hasMarkedText() else { return }
             onChange(editor.string)
         }
     }
@@ -81,13 +86,17 @@ struct MessageEditor: NSViewRepresentable {
         editor.isSelectable = true
         editor.setAccessibilityLabel(accessibilityName)
         if editor.font?.pointSize != fontSize { editor.font = .systemFont(ofSize: fontSize) }
-        if editor.string != text {
+        editor.replacementTitle = replacementTitle
+        editor.reduceMotion = reduceMotion
+        if editor.string != text, !editor.hasMarkedText() {
             editor.string = text
+            editor.reviewTextChanged()
             editor.undoManager?.removeAllActions()
             let location = followsText || (editable && onSubmit != nil) ? text.utf16.count : 0
             editor.setSelectedRange(NSRange(location: location, length: 0))
             editor.scrollRangeToVisible(NSRange(location: location, length: 0))
         }
+        editor.updateReview(enabled: editable && liveSpelling, improvements: improvements)
         if let focusRequest, editable, context.coordinator.requestedFocus != focusRequest {
             context.coordinator.requestedFocus = focusRequest
             DispatchQueue.main.async { [weak editor] in

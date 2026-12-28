@@ -66,5 +66,15 @@
   "loginError": "Avtomatik ishga tushirish sozlamasi oʻzgarmadi.",
   "reasoningEffort": "Mulohaza yuritish darajasi",
   "refreshModels": "Modellarni yangilash",
-  "modelCatalogUnavailable": "Modellarni yuklab bo‘lmadi."
+  "modelCatalogUnavailable": "Modellarni yuklab bo‘lmadi.",
+  "interactiveReview": "Interaktiv tekshiruv",
+  "interactiveReviewHelp": "Yozishda tanaffus qilganingizda Codex qoralamani tekshiradi.",
+  "proxy": "Proksi",
+  "proxyOff": "Oʻchirilgan",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Server manzili",
+  "proxyUser": "Foydalanuvchi nomi",
+  "proxyKey": "Kalit yoki parol",
+  "proxyError": "Proksi sozlamalarini tekshiring.",
+  "remove": "Olib tashlash"
 }

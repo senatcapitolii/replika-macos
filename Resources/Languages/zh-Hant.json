@@ -66,5 +66,15 @@
   "loginError": "無法更改登入啟動設定。",
   "reasoningEffort": "推理強度",
   "refreshModels": "重新整理模型清單",
-  "modelCatalogUnavailable": "無法載入模型。"
+  "modelCatalogUnavailable": "無法載入模型。",
+  "interactiveReview": "互動式審閱",
+  "interactiveReviewHelp": "暫停輸入時，Codex 會檢查草稿。",
+  "proxy": "代理伺服器",
+  "proxyOff": "關閉",
+  "proxyProtocol": "通訊協定",
+  "proxyAddress": "伺服器位址",
+  "proxyUser": "使用者名稱",
+  "proxyKey": "金鑰或密碼",
+  "proxyError": "請檢查代理伺服器設定。",
+  "remove": "移除"
 }

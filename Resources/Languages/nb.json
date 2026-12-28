@@ -66,5 +66,15 @@
   "loginError": "Kunne ikke endre start ved innlogging.",
   "reasoningEffort": "Resonneringsnivå",
   "refreshModels": "Oppdater modeller",
-  "modelCatalogUnavailable": "Kunne ikke laste inn modellene."
+  "modelCatalogUnavailable": "Kunne ikke laste inn modellene.",
+  "interactiveReview": "Interaktiv gjennomgang",
+  "interactiveReviewHelp": "Codex går gjennom utkastet når du tar en skrivepause.",
+  "proxy": "Mellomtjener",
+  "proxyOff": "Av",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Tjeneradresse",
+  "proxyUser": "Brukernavn",
+  "proxyKey": "Nøkkel eller passord",
+  "proxyError": "Sjekk innstillingene for mellomtjeneren.",
+  "remove": "Fjern"
 }

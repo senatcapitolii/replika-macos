@@ -66,5 +66,15 @@
   "loginError": "Neizdevās mainīt automātisko palaišanu.",
   "reasoningEffort": "Spriešanas līmenis",
   "refreshModels": "Atsvaidzināt modeļus",
-  "modelCatalogUnavailable": "Neizdevās ielādēt modeļus."
+  "modelCatalogUnavailable": "Neizdevās ielādēt modeļus.",
+  "interactiveReview": "Interaktīva pārbaude",
+  "interactiveReviewHelp": "Kad pārtraucat rakstīt, Codex pārbauda melnrakstu.",
+  "proxy": "Starpniekserveris",
+  "proxyOff": "Izslēgts",
+  "proxyProtocol": "Protokols",
+  "proxyAddress": "Servera adrese",
+  "proxyUser": "Lietotājvārds",
+  "proxyKey": "Atslēga vai parole",
+  "proxyError": "Pārbaudiet starpniekservera iestatījumus.",
+  "remove": "Noņemt"
 }

@@ -66,5 +66,15 @@
   "loginError": "Ne eblis ŝanĝi aŭtomatan starton.",
   "reasoningEffort": "Rezonada nivelo",
   "refreshModels": "Refreŝigi modelojn",
-  "modelCatalogUnavailable": "Ne eblis ŝargi la modelojn."
+  "modelCatalogUnavailable": "Ne eblis ŝargi la modelojn.",
+  "interactiveReview": "Interaga revizio",
+  "interactiveReviewHelp": "Codex revizias la skizon kiam vi paŭzas tajpadon.",
+  "proxy": "Prokurilo",
+  "proxyOff": "Malŝaltita",
+  "proxyProtocol": "Protokolo",
+  "proxyAddress": "Servila adreso",
+  "proxyUser": "Uzantnomo",
+  "proxyKey": "Ŝlosilo aŭ pasvorto",
+  "proxyError": "Kontrolu la agordojn de la prokurilo.",
+  "remove": "Forigi"
 }

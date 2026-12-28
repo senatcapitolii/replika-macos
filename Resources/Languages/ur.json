@@ -66,5 +66,15 @@
   "loginError": "خودکار آغاز تبدیل نہیں ہو سکا۔",
   "reasoningEffort": "استدلال کی سطح",
   "refreshModels": "ماڈلز تازہ کریں",
-  "modelCatalogUnavailable": "ماڈلز لوڈ نہیں ہو سکے۔"
+  "modelCatalogUnavailable": "ماڈلز لوڈ نہیں ہو سکے۔",
+  "interactiveReview": "انٹرایکٹو جائزہ",
+  "interactiveReviewHelp": "آپ کے ٹائپنگ روکنے پر Codex مسودے کا جائزہ لیتا ہے۔",
+  "proxy": "پراکسی",
+  "proxyOff": "بند",
+  "proxyProtocol": "پروٹوکول",
+  "proxyAddress": "سرور کا پتہ",
+  "proxyUser": "صارف نام",
+  "proxyKey": "کلید یا پاس ورڈ",
+  "proxyError": "پراکسی کی ترتیبات چیک کریں۔",
+  "remove": "ہٹائیں"
 }

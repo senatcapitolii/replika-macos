@@ -66,5 +66,15 @@
   "loginError": "Destpêka xweber nehat guherandin.",
   "reasoningEffort": "Asta ramandinê",
   "refreshModels": "Modelan nû bike",
-  "modelCatalogUnavailable": "Model nehatin barkirin."
+  "modelCatalogUnavailable": "Model nehatin barkirin.",
+  "interactiveReview": "Vekolîna înteraktîf",
+  "interactiveReviewHelp": "Gava tu ji nivîsandinê bêhna xwe vedî, Codex pêşnivîsê vedikole.",
+  "proxy": "Proxy",
+  "proxyOff": "Girtî",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Navnîşana serverê",
+  "proxyUser": "Navê bikarhêner",
+  "proxyKey": "Mifte an şîfre",
+  "proxyError": "Mîhengên proxy kontrol bike.",
+  "remove": "Rake"
 }

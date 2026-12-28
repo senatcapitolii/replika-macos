@@ -66,5 +66,15 @@
   "loginError": "تغییر اجرای خودکار ممکن نبود.",
   "reasoningEffort": "سطح استدلال",
   "refreshModels": "تازه‌سازی مدل‌ها",
-  "modelCatalogUnavailable": "بارگیری مدل‌ها ممکن نبود."
+  "modelCatalogUnavailable": "بارگیری مدل‌ها ممکن نبود.",
+  "interactiveReview": "بازبینی تعاملی",
+  "interactiveReviewHelp": "وقتی مکث می‌کنید، Codex پیش‌نویس را بررسی می‌کند.",
+  "proxy": "پراکسی",
+  "proxyOff": "خاموش",
+  "proxyProtocol": "پروتکل",
+  "proxyAddress": "نشانی سرور",
+  "proxyUser": "نام کاربری",
+  "proxyKey": "کلید یا گذرواژه",
+  "proxyError": "تنظیمات پراکسی را بررسی کنید.",
+  "remove": "حذف"
 }

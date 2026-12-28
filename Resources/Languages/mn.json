@@ -66,5 +66,15 @@
   "loginError": "Автомат эхлүүлэх тохиргоог өөрчилж чадсангүй.",
   "reasoningEffort": "Эргэцүүллийн түвшин",
   "refreshModels": "Загваруудыг шинэчлэх",
-  "modelCatalogUnavailable": "Загваруудыг ачаалж чадсангүй."
+  "modelCatalogUnavailable": "Загваруудыг ачаалж чадсангүй.",
+  "interactiveReview": "Интерактив хяналт",
+  "interactiveReviewHelp": "Түр бичихээ зогсооход Codex нооргийг шалгана.",
+  "proxy": "Прокси",
+  "proxyOff": "Унтраалттай",
+  "proxyProtocol": "Протокол",
+  "proxyAddress": "Серверийн хаяг",
+  "proxyUser": "Хэрэглэгчийн нэр",
+  "proxyKey": "Түлхүүр эсвэл нууц үг",
+  "proxyError": "Прокси тохиргоог шалгана уу.",
+  "remove": "Устгах"
 }

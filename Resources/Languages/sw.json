@@ -66,5 +66,15 @@
   "loginError": "Haikuwezekana kubadili kuanza kiotomatiki.",
   "reasoningEffort": "Kiwango cha kufikiri",
   "refreshModels": "Onyesha upya modeli",
-  "modelCatalogUnavailable": "Imeshindikana kupakia modeli."
+  "modelCatalogUnavailable": "Imeshindikana kupakia modeli.",
+  "interactiveReview": "Ukaguzi shirikishi",
+  "interactiveReviewHelp": "Codex hukagua rasimu unapopumzika kuandika.",
+  "proxy": "Proksi",
+  "proxyOff": "Imezimwa",
+  "proxyProtocol": "Itifaki",
+  "proxyAddress": "Anwani ya seva",
+  "proxyUser": "Jina la mtumiaji",
+  "proxyKey": "Ufunguo au nenosiri",
+  "proxyError": "Angalia mipangilio ya proksi.",
+  "remove": "Ondoa"
 }

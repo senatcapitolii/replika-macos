@@ -66,5 +66,15 @@
   "loginError": "No s’ha pogut canviar l’inici automàtic.",
   "reasoningEffort": "Esforç de raonament",
   "refreshModels": "Actualitza els models",
-  "modelCatalogUnavailable": "No s’han pogut carregar els models."
+  "modelCatalogUnavailable": "No s’han pogut carregar els models.",
+  "interactiveReview": "Revisió interactiva",
+  "interactiveReviewHelp": "Codex revisa l’esborrany quan deixes d’escriure.",
+  "proxy": "Servidor intermediari",
+  "proxyOff": "Desactivat",
+  "proxyProtocol": "Protocol",
+  "proxyAddress": "Adreça del servidor",
+  "proxyUser": "Nom d’usuari",
+  "proxyKey": "Clau o contrasenya",
+  "proxyError": "Comprova la configuració del servidor intermediari.",
+  "remove": "Elimina"
 }

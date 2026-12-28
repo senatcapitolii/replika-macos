@@ -66,5 +66,15 @@
   "loginError": "Kunne ikke ændre start ved login.",
   "reasoningEffort": "Ræsonneringsniveau",
   "refreshModels": "Opdater modeller",
-  "modelCatalogUnavailable": "Modellerne kunne ikke indlæses."
+  "modelCatalogUnavailable": "Modellerne kunne ikke indlæses.",
+  "interactiveReview": "Interaktiv korrektur",
+  "interactiveReviewHelp": "Codex gennemgår kladden, når du holder pause.",
+  "proxy": "Proxy",
+  "proxyOff": "Fra",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Serveradresse",
+  "proxyUser": "Brugernavn",
+  "proxyKey": "Nøgle eller adgangskode",
+  "proxyError": "Kontrollér proxyindstillingerne.",
+  "remove": "Fjern"
 }

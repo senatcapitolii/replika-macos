@@ -66,5 +66,15 @@
   "loginError": "A bejelentkezéskori indítás nem módosítható.",
   "reasoningEffort": "Következtetési szint",
   "refreshModels": "Modellek frissítése",
-  "modelCatalogUnavailable": "A modelleket nem sikerült betölteni."
+  "modelCatalogUnavailable": "A modelleket nem sikerült betölteni.",
+  "interactiveReview": "Interaktív ellenőrzés",
+  "interactiveReviewHelp": "A Codex átnézi a piszkozatot, amikor szünetet tart a gépelésben.",
+  "proxy": "Proxy",
+  "proxyOff": "Ki",
+  "proxyProtocol": "Protokoll",
+  "proxyAddress": "Szerver címe",
+  "proxyUser": "Felhasználónév",
+  "proxyKey": "Kulcs vagy jelszó",
+  "proxyError": "Ellenőrizze a proxybeállításokat.",
+  "remove": "Eltávolítás"
 }

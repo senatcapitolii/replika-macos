@@ -66,5 +66,15 @@
   "loginError": "Tidak dapat mengubah pengaturan mulai saat masuk.",
   "reasoningEffort": "Tingkat penalaran",
   "refreshModels": "Segarkan model",
-  "modelCatalogUnavailable": "Model tidak dapat dimuat."
+  "modelCatalogUnavailable": "Model tidak dapat dimuat.",
+  "interactiveReview": "Peninjauan interaktif",
+  "interactiveReviewHelp": "Codex meninjau draf saat Anda berhenti mengetik.",
+  "proxy": "Proksi",
+  "proxyOff": "Nonaktif",
+  "proxyProtocol": "Protokol",
+  "proxyAddress": "Alamat server",
+  "proxyUser": "Nama pengguna",
+  "proxyKey": "Kunci atau kata sandi",
+  "proxyError": "Periksa pengaturan proksi.",
+  "remove": "Hapus"
 }

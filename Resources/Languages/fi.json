@@ -66,5 +66,15 @@
   "loginError": "Automaattista käynnistystä ei voitu muuttaa.",
   "reasoningEffort": "Päättelyn taso",
   "refreshModels": "Päivitä mallit",
-  "modelCatalogUnavailable": "Malleja ei voitu ladata."
+  "modelCatalogUnavailable": "Malleja ei voitu ladata.",
+  "interactiveReview": "Vuorovaikutteinen tarkistus",
+  "interactiveReviewHelp": "Codex tarkistaa luonnoksen, kun pidät tauon kirjoittamisessa.",
+  "proxy": "Välityspalvelin",
+  "proxyOff": "Pois",
+  "proxyProtocol": "Protokolla",
+  "proxyAddress": "Palvelimen osoite",
+  "proxyUser": "Käyttäjätunnus",
+  "proxyKey": "Avain tai salasana",
+  "proxyError": "Tarkista välityspalvelimen asetukset.",
+  "remove": "Poista"
 }

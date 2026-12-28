@@ -66,5 +66,15 @@
   "loginError": "Не вдалося змінити автоматичний запуск.",
   "reasoningEffort": "Рівень міркування",
   "refreshModels": "Оновити моделі",
-  "modelCatalogUnavailable": "Не вдалося завантажити моделі."
+  "modelCatalogUnavailable": "Не вдалося завантажити моделі.",
+  "interactiveReview": "Інтерактивна перевірка",
+  "interactiveReviewHelp": "Codex перевіряє чернетку, коли ви робите паузу в наборі.",
+  "proxy": "Проксі",
+  "proxyOff": "Вимкнено",
+  "proxyProtocol": "Протокол",
+  "proxyAddress": "Адреса сервера",
+  "proxyUser": "Ім’я користувача",
+  "proxyKey": "Ключ або пароль",
+  "proxyError": "Перевірте налаштування проксі.",
+  "remove": "Видалити"
 }

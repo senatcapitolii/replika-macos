@@ -66,5 +66,15 @@
   "loginError": "Automatisch starten kon niet worden gewijzigd.",
   "reasoningEffort": "Redeneerniveau",
   "refreshModels": "Modellen vernieuwen",
-  "modelCatalogUnavailable": "De modellen konden niet worden geladen."
+  "modelCatalogUnavailable": "De modellen konden niet worden geladen.",
+  "interactiveReview": "Interactieve controle",
+  "interactiveReviewHelp": "Codex beoordeelt het concept wanneer je even stopt met typen.",
+  "proxy": "Proxy",
+  "proxyOff": "Uit",
+  "proxyProtocol": "Protocol",
+  "proxyAddress": "Serveradres",
+  "proxyUser": "Gebruikersnaam",
+  "proxyKey": "Sleutel of wachtwoord",
+  "proxyError": "Controleer de proxyinstellingen.",
+  "remove": "Verwijder"
 }

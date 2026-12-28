@@ -66,5 +66,15 @@
   "loginError": "အလိုအလျောက် စတင်ခြင်းကို ပြောင်း၍ မရပါ။",
   "reasoningEffort": "ဆင်ခြင်သုံးသပ်မှု အဆင့်",
   "refreshModels": "မော်ဒယ်များကို ပြန်လည်ရယူရန်",
-  "modelCatalogUnavailable": "မော်ဒယ်များကို ဖွင့်မရပါ။"
+  "modelCatalogUnavailable": "မော်ဒယ်များကို ဖွင့်မရပါ။",
+  "interactiveReview": "အပြန်အလှန် စစ်ဆေးခြင်း",
+  "interactiveReviewHelp": "စာရိုက်ခြင်း ခေတ္တရပ်လျှင် Codex က မူကြမ်းကို စစ်ဆေးသည်။",
+  "proxy": "ပရောက်စီ",
+  "proxyOff": "ပိတ်",
+  "proxyProtocol": "ပရိုတိုကော",
+  "proxyAddress": "ဆာဗာလိပ်စာ",
+  "proxyUser": "အသုံးပြုသူအမည်",
+  "proxyKey": "သော့ သို့မဟုတ် စကားဝှက်",
+  "proxyError": "ပရောက်စီ ဆက်တင်များကို စစ်ဆေးပါ။",
+  "remove": "ဖယ်ရှားရန်"
 }

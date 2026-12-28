@@ -109,9 +109,10 @@ enum CodexCLI {
     }
 
     static func rewrite(_ message: String, prompt: String, tone: Tone, mode: RewriteMode = .edit,
-                        settings: CLISettings = CLISettings(), model: PromptModelSettings = PromptModelSettings()) throws -> String {
+                        settings: CLISettings = CLISettings(), model: PromptModelSettings = PromptModelSettings(),
+                        proxy: ProxyProfile? = nil) throws -> String {
         try run(message, instructions: RewritePrompt.instructions(prompt: prompt, tone: tone, mode: mode),
-                settings: settings, model: model)
+                settings: settings, model: model, proxy: proxy)
     }
 
     static func configuredExecutable(for settings: CLISettings) throws -> URL {
@@ -135,8 +136,9 @@ enum CodexCLI {
         return environment
     }
 
-    private static func run(_ message: String, instructions: String, settings: CLISettings,
-                            model: PromptModelSettings) throws -> String {
+    static func run(_ message: String, instructions: String, settings: CLISettings,
+                    model: PromptModelSettings, proxy: ProxyProfile?, timeout: Int = 120) throws -> String {
+        try Task.checkCancellation()
         let executable = try configuredExecutable(for: settings)
         let fm = FileManager.default
         let work = fm.temporaryDirectory.appendingPathComponent("replika-\(UUID().uuidString)", isDirectory: true)
@@ -195,17 +197,23 @@ enum CodexCLI {
             process.arguments = settings.argumentList
         }
 
+        let relay = try CodexProxy.constrain(process, to: proxy)
+        defer { relay?.stop() }
         let finished = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in finished.signal() }
         try process.run()
-        if finished.wait(timeout: .now() + 120) == .timedOut {
+        let deadline = DispatchTime.now() + .seconds(timeout)
+        while finished.wait(timeout: .now() + .milliseconds(150)) == .timedOut {
+            if !Task.isCancelled, DispatchTime.now() < deadline { continue }
             if process.isRunning { process.terminate() }
             if finished.wait(timeout: .now() + 2) == .timedOut, process.isRunning {
                 kill(process.processIdentifier, SIGKILL)
                 process.waitUntilExit()
             }
+            try Task.checkCancellation()
             throw Failure.timedOut
         }
+        try Task.checkCancellation()
         guard process.terminationStatus == 0 else { throw failure(from: errorURL) }
         let result = (try? String(contentsOf: outputURL, encoding: .utf8))?
             .trimmingCharacters(in: .newlines) ?? ""

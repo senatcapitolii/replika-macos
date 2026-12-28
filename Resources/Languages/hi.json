@@ -66,5 +66,15 @@
   "loginError": "लॉग इन पर शुरू होने का विकल्प बदल नहीं सका।",
   "reasoningEffort": "तर्क का स्तर",
   "refreshModels": "मॉडल रीफ़्रेश करें",
-  "modelCatalogUnavailable": "मॉडल लोड नहीं हो सके।"
+  "modelCatalogUnavailable": "मॉडल लोड नहीं हो सके।",
+  "interactiveReview": "इंटरैक्टिव समीक्षा",
+  "interactiveReviewHelp": "टाइपिंग में विराम लेने पर Codex ड्राफ़्ट की जाँच करता है।",
+  "proxy": "प्रॉक्सी",
+  "proxyOff": "बंद",
+  "proxyProtocol": "प्रोटोकॉल",
+  "proxyAddress": "सर्वर पता",
+  "proxyUser": "यूज़रनेम",
+  "proxyKey": "कुंजी या पासवर्ड",
+  "proxyError": "प्रॉक्सी सेटिंग जाँचें।",
+  "remove": "हटाएँ"
 }

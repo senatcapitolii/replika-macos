@@ -18,6 +18,12 @@ Click outside the panel or switch apps to close it. Right-click the menu bar ico
 - Set the font size for drafts, results, and prompts in **Settings → Input**.
 - Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, the result remains in the clipboard and history.
 
+## Interactive review
+
+Enable **Interactive review** in **Settings → Input** to review drafts as you type in Replika. Spelling marks use the macOS dictionary. Click a red mark or its small green correction to replace the word. The correction sits above the text without changing line spacing.
+
+After a pause, Replika asks Codex for phrasing improvements. Yellow highlights show the suggested passages. Click a highlight to preview the wording and apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
+
 ## Language and prompts
 
 Replika includes 68 interface languages. In **Settings → Language**, choose a language or select **Automatic** to follow your macOS preferences. Built-in prompts follow the interface language.
@@ -41,6 +47,14 @@ With Codex selected, each prompt has its own **Model** and **Reasoning effort**.
 Configure authentication, model, and reasoning effort in the custom command or its arguments. For commands that return JSON or take the prompt as an argument, use an adapter that reads standard input and prints the finished text. Replika runs the configured executable with your account's permissions.
 
 [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
+
+## Proxy
+
+In **Settings → Proxy**, add a profile, choose **HTTP**, **HTTPS**, or **SOCKS5**, and enter a server as `host:port`. Saving activates that profile. Use the profile menu to switch servers or turn proxy routing off.
+
+HTTP and HTTPS proxies accept Basic authentication with a username and password, or a Bearer token entered in the **Key or password** field with the username blank. SOCKS5 supports an anonymous connection or username and password. Replika stores credentials in Keychain.
+
+With a profile active, Replika's CLI processes can reach HTTPS services only through that proxy. macOS restricts them to a local relay, and the relay connects to the configured upstream server. If routing fails, Replika does not retry the request over a direct connection. This applies to rewriting, model discovery, and interactive suggestions run by Replika.
 
 ## Data
 

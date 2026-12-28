@@ -63,5 +63,8 @@
   "general": "Të përgjithshme",
   "startAtLogin": "Nisu në hyrje",
   "loginApproval": "Mirato te Elementet e hyrjes",
-  "loginError": "Nuk u ndryshua nisja automatike."
+  "loginError": "Nuk u ndryshua nisja automatike.",
+  "reasoningEffort": "Niveli i arsyetimit",
+  "refreshModels": "Rifresko modelet",
+  "modelCatalogUnavailable": "Modelet nuk u ngarkuan."
 }

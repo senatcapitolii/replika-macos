@@ -63,5 +63,8 @@
   "general": "Općenito",
   "startAtLogin": "Pokreni pri prijavi",
   "loginApproval": "Odobri u Stavkama za prijavu",
-  "loginError": "Nije moguće promijeniti automatsko pokretanje."
+  "loginError": "Nije moguće promijeniti automatsko pokretanje.",
+  "reasoningEffort": "Nivo zaključivanja",
+  "refreshModels": "Osvježi modele",
+  "modelCatalogUnavailable": "Modeli se nisu mogli učitati."
 }

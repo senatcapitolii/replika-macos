@@ -63,5 +63,8 @@
   "general": "Generelt",
   "startAtLogin": "Start ved innlogging",
   "loginApproval": "Godkjenn i Påloggingsobjekter",
-  "loginError": "Kunne ikke endre start ved innlogging."
+  "loginError": "Kunne ikke endre start ved innlogging.",
+  "reasoningEffort": "Resonneringsnivå",
+  "refreshModels": "Oppdater modeller",
+  "modelCatalogUnavailable": "Kunne ikke laste inn modellene."
 }

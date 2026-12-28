@@ -63,5 +63,8 @@
   "general": "عمومی",
   "startAtLogin": "لاگ ان پر شروع کریں",
   "loginApproval": "لاگ ان آئٹمز میں اجازت دیں",
-  "loginError": "خودکار آغاز تبدیل نہیں ہو سکا۔"
+  "loginError": "خودکار آغاز تبدیل نہیں ہو سکا۔",
+  "reasoningEffort": "استدلال کی سطح",
+  "refreshModels": "ماڈلز تازہ کریں",
+  "modelCatalogUnavailable": "ماڈلز لوڈ نہیں ہو سکے۔"
 }

@@ -63,5 +63,8 @@
   "general": "General",
   "startAtLogin": "Pornește la autentificare",
   "loginApproval": "Aprobă în Articole de autentificare",
-  "loginError": "Pornirea automată nu a putut fi schimbată."
+  "loginError": "Pornirea automată nu a putut fi schimbată.",
+  "reasoningEffort": "Efort de raționament",
+  "refreshModels": "Reîmprospătează modelele",
+  "modelCatalogUnavailable": "Modelele nu au putut fi încărcate."
 }

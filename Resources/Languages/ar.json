@@ -63,5 +63,8 @@
   "general": "عام",
   "startAtLogin": "التشغيل عند تسجيل الدخول",
   "loginApproval": "الموافقة من عناصر تسجيل الدخول",
-  "loginError": "تعذّر تغيير إعداد التشغيل عند تسجيل الدخول."
+  "loginError": "تعذّر تغيير إعداد التشغيل عند تسجيل الدخول.",
+  "reasoningEffort": "مستوى الاستدلال",
+  "refreshModels": "تحديث النماذج",
+  "modelCatalogUnavailable": "تعذّر تحميل النماذج."
 }

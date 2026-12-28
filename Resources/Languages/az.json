@@ -63,5 +63,8 @@
   "general": "Ümumi",
   "startAtLogin": "Giriş zamanı başlat",
   "loginApproval": "Giriş elementlərində təsdiqlə",
-  "loginError": "Avtomatik başlatmanı dəyişmək mümkün olmadı."
+  "loginError": "Avtomatik başlatmanı dəyişmək mümkün olmadı.",
+  "reasoningEffort": "Düşünmə səviyyəsi",
+  "refreshModels": "Modelləri yenilə",
+  "modelCatalogUnavailable": "Modelləri yükləmək mümkün olmadı."
 }

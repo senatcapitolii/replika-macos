@@ -427,6 +427,9 @@ struct PanelView: View {
             }
             .labelsHidden()
             .pickerStyle(.segmented)
+            if store.usesCodex {
+                promptModelSettings
+            }
             MessageEditor(
                 text: store.promptDraft,
                 editable: true,
@@ -447,6 +450,56 @@ struct PanelView: View {
             }
             .frame(height: 32)
         }
+        .onAppear(perform: store.refreshModelCatalog)
+    }
+
+    private var promptModelSettings: some View {
+        let selection = store.promptModelDraft
+        let efforts = store.promptEfforts
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Picker(t(.model), selection: Binding(
+                    get: { store.promptModelDraft.model },
+                    set: store.choosePromptModel
+                )) {
+                    Text(t(.automatic)).tag("")
+                    if !selection.model.isEmpty, !store.codexModels.contains(where: { $0.id == selection.model }) {
+                        Text(selection.model).tag(selection.model)
+                    }
+                    ForEach(store.codexModels) { model in
+                        Text(model.displayName).tag(model.id)
+                    }
+                }
+                if store.loadingModels {
+                    ProgressView().controlSize(.small)
+                        .frame(width: 32, height: 24)
+                        .accessibilityLabel(t(.working))
+                } else {
+                    iconButton("arrow.clockwise", label: t(.refreshModels), action: store.refreshModelCatalog)
+                        .frame(height: 24)
+                }
+            }
+            Picker(t(.reasoningEffort), selection: Binding(
+                get: { store.promptModelDraft.effort },
+                set: store.choosePromptEffort
+            )) {
+                Text(t(.automatic)).tag("")
+                if !selection.effort.isEmpty, !efforts.contains(selection.effort) {
+                    Text(selection.effort).tag(selection.effort)
+                }
+                ForEach(efforts, id: \.self) { effort in
+                    Text(effort).tag(effort)
+                }
+            }
+            if store.modelCatalogUnavailable {
+                Text(t(.modelCatalogUnavailable))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .help(t(.modelCatalogUnavailable))
+            }
+        }
+        .pickerStyle(.menu)
     }
 
     private var cliSettings: some View {
@@ -464,11 +517,6 @@ struct PanelView: View {
                     .textFieldStyle(.roundedBorder)
             }
             if store.cliDraft.provider == .codex {
-                LabeledContent(t(.model)) {
-                    TextField(t(.model), text: $store.cliDraft.model, prompt: Text(t(.automatic)))
-                        .labelsHidden()
-                        .textFieldStyle(.roundedBorder)
-                }
                 Spacer()
             } else {
                 Text(t(.arguments)).font(.system(size: 11)).foregroundStyle(.secondary)

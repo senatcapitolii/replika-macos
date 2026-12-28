@@ -63,5 +63,8 @@
   "general": "Умумӣ",
   "startAtLogin": "Оғоз ҳангоми воридшавӣ",
   "loginApproval": "Дар ҷузъҳои воридшавӣ иҷозат диҳед",
-  "loginError": "Оғози худкор тағйир дода нашуд."
+  "loginError": "Оғози худкор тағйир дода нашуд.",
+  "reasoningEffort": "Сатҳи мулоҳиза",
+  "refreshModels": "Навсозии моделҳо",
+  "modelCatalogUnavailable": "Бор кардани моделҳо муяссар нашуд."
 }

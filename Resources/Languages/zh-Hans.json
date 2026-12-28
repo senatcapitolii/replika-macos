@@ -63,5 +63,8 @@
   "general": "通用",
   "startAtLogin": "登录时启动",
   "loginApproval": "在“登录项”中批准",
-  "loginError": "无法更改登录启动设置。"
+  "loginError": "无法更改登录启动设置。",
+  "reasoningEffort": "推理强度",
+  "refreshModels": "刷新模型列表",
+  "modelCatalogUnavailable": "无法加载模型。"
 }

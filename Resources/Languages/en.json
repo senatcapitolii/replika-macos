@@ -63,5 +63,8 @@
   "general": "General",
   "startAtLogin": "Start at login",
   "loginApproval": "Approve in Login Items",
-  "loginError": "Could not change the login item."
+  "loginError": "Could not change the login item.",
+  "reasoningEffort": "Reasoning effort",
+  "refreshModels": "Refresh models",
+  "modelCatalogUnavailable": "Could not load models."
 }

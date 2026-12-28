@@ -63,5 +63,8 @@
   "general": "Orokorra",
   "startAtLogin": "Abiarazi saioa hastean",
   "loginApproval": "Onartu saioko elementuetan",
-  "loginError": "Ezin izan da abio automatikoa aldatu."
+  "loginError": "Ezin izan da abio automatikoa aldatu.",
+  "reasoningEffort": "Arrazoiketa-maila",
+  "refreshModels": "Freskatu ereduak",
+  "modelCatalogUnavailable": "Ezin izan dira ereduak kargatu."
 }

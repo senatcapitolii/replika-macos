@@ -63,5 +63,8 @@
   "general": "一般",
   "startAtLogin": "ログイン時に起動",
   "loginApproval": "「ログイン項目」で許可",
-  "loginError": "ログイン時の起動を変更できませんでした。"
+  "loginError": "ログイン時の起動を変更できませんでした。",
+  "reasoningEffort": "推論レベル",
+  "refreshModels": "モデル一覧を更新",
+  "modelCatalogUnavailable": "モデルを読み込めませんでした。"
 }

@@ -63,5 +63,8 @@
   "general": "Általános",
   "startAtLogin": "Indítás bejelentkezéskor",
   "loginApproval": "Engedélyezés a Bejelentkezési elemeknél",
-  "loginError": "A bejelentkezéskori indítás nem módosítható."
+  "loginError": "A bejelentkezéskori indítás nem módosítható.",
+  "reasoningEffort": "Következtetési szint",
+  "refreshModels": "Modellek frissítése",
+  "modelCatalogUnavailable": "A modelleket nem sikerült betölteni."
 }

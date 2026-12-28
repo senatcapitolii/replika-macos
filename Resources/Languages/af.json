@@ -63,5 +63,8 @@
   "general": "Algemeen",
   "startAtLogin": "Begin by aanmelding",
   "loginApproval": "Keur dit in Aanmelditems goed",
-  "loginError": "Kon nie die outomatiese aanvang verander nie."
+  "loginError": "Kon nie die outomatiese aanvang verander nie.",
+  "reasoningEffort": "Redeneervlak",
+  "refreshModels": "Herlaai modelle",
+  "modelCatalogUnavailable": "Kon nie modelle laai nie."
 }

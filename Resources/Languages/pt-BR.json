@@ -63,5 +63,8 @@
   "general": "Geral",
   "startAtLogin": "Iniciar ao entrar",
   "loginApproval": "Aprovar nos Itens de Início",
-  "loginError": "Não foi possível mudar a inicialização automática."
+  "loginError": "Não foi possível mudar a inicialização automática.",
+  "reasoningEffort": "Esforço de raciocínio",
+  "refreshModels": "Atualizar modelos",
+  "modelCatalogUnavailable": "Não foi possível carregar os modelos."
 }

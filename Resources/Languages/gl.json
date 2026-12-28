@@ -63,5 +63,8 @@
   "general": "Xeral",
   "startAtLogin": "Iniciar ao abrir sesión",
   "loginApproval": "Autorizar nos elementos de inicio de sesión",
-  "loginError": "Non se puido cambiar o inicio automático."
+  "loginError": "Non se puido cambiar o inicio automático.",
+  "reasoningEffort": "Esforzo de razoamento",
+  "refreshModels": "Actualizar modelos",
+  "modelCatalogUnavailable": "Non se puideron cargar os modelos."
 }

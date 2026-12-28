@@ -63,5 +63,8 @@
   "general": "सामान्य",
   "startAtLogin": "लॉग इन पर शुरू करें",
   "loginApproval": "लॉगिन आइटम में अनुमति दें",
-  "loginError": "लॉग इन पर शुरू होने का विकल्प बदल नहीं सका।"
+  "loginError": "लॉग इन पर शुरू होने का विकल्प बदल नहीं सका।",
+  "reasoningEffort": "तर्क का स्तर",
+  "refreshModels": "मॉडल रीफ़्रेश करें",
+  "modelCatalogUnavailable": "मॉडल लोड नहीं हो सके।"
 }

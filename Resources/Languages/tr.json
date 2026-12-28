@@ -63,5 +63,8 @@
   "general": "Genel",
   "startAtLogin": "Oturum açıldığında başlat",
   "loginApproval": "Giriş Öğeleri’nde onayla",
-  "loginError": "Otomatik başlatma değiştirilemedi."
+  "loginError": "Otomatik başlatma değiştirilemedi.",
+  "reasoningEffort": "Akıl yürütme düzeyi",
+  "refreshModels": "Modelleri yenile",
+  "modelCatalogUnavailable": "Modeller yüklenemedi."
 }

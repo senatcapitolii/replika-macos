@@ -63,5 +63,8 @@
   "general": "Général",
   "startAtLogin": "Lancer à l’ouverture de session",
   "loginApproval": "Autoriser dans les éléments d’ouverture",
-  "loginError": "Impossible de modifier le lancement à l’ouverture."
+  "loginError": "Impossible de modifier le lancement à l’ouverture.",
+  "reasoningEffort": "Effort de raisonnement",
+  "refreshModels": "Actualiser les modèles",
+  "modelCatalogUnavailable": "Impossible de charger les modèles."
 }

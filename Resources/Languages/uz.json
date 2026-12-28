@@ -63,5 +63,8 @@
   "general": "Umumiy",
   "startAtLogin": "Tizimga kirganda ishga tushirish",
   "loginApproval": "Kirish elementlarida tasdiqlang",
-  "loginError": "Avtomatik ishga tushirish sozlamasi oʻzgarmadi."
+  "loginError": "Avtomatik ishga tushirish sozlamasi oʻzgarmadi.",
+  "reasoningEffort": "Mulohaza yuritish darajasi",
+  "refreshModels": "Modellarni yangilash",
+  "modelCatalogUnavailable": "Modellarni yuklab bo‘lmadi."
 }

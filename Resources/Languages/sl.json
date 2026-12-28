@@ -63,5 +63,8 @@
   "general": "Splošno",
   "startAtLogin": "Zaženi ob prijavi",
   "loginApproval": "Odobri v elementih za prijavo",
-  "loginError": "Samodejnega zagona ni bilo mogoče spremeniti."
+  "loginError": "Samodejnega zagona ni bilo mogoče spremeniti.",
+  "reasoningEffort": "Raven sklepanja",
+  "refreshModels": "Osveži modele",
+  "modelCatalogUnavailable": "Modelov ni bilo mogoče naložiti."
 }

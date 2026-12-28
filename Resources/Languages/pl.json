@@ -63,5 +63,8 @@
   "general": "Ogólne",
   "startAtLogin": "Uruchamiaj przy logowaniu",
   "loginApproval": "Zatwierdź w elementach logowania",
-  "loginError": "Nie udało się zmienić uruchamiania przy logowaniu."
+  "loginError": "Nie udało się zmienić uruchamiania przy logowaniu.",
+  "reasoningEffort": "Poziom rozumowania",
+  "refreshModels": "Odśwież modele",
+  "modelCatalogUnavailable": "Nie udało się wczytać modeli."
 }

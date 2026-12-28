@@ -63,5 +63,8 @@
   "general": "Generali",
   "startAtLogin": "Avvia al login",
   "loginApproval": "Approva in Elementi login",
-  "loginError": "Impossibile modificare l’avvio al login."
+  "loginError": "Impossibile modificare l’avvio al login.",
+  "reasoningEffort": "Sforzo di ragionamento",
+  "refreshModels": "Aggiorna i modelli",
+  "modelCatalogUnavailable": "Impossibile caricare i modelli."
 }

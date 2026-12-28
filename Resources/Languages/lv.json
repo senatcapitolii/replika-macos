@@ -63,5 +63,8 @@
   "general": "Vispārīgi",
   "startAtLogin": "Palaist pēc pieteikšanās",
   "loginApproval": "Atļaut pieteikšanās vienumos",
-  "loginError": "Neizdevās mainīt automātisko palaišanu."
+  "loginError": "Neizdevās mainīt automātisko palaišanu.",
+  "reasoningEffort": "Spriešanas līmenis",
+  "refreshModels": "Atsvaidzināt modeļus",
+  "modelCatalogUnavailable": "Neizdevās ielādēt modeļus."
 }

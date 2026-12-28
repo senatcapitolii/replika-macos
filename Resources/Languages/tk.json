@@ -63,5 +63,8 @@
   "general": "Umumy",
   "startAtLogin": "Ulgama girilende başlat",
   "loginApproval": "Giriş elementlerinde tassykla",
-  "loginError": "Awtomatik başlangyjy üýtgedip bolmady."
+  "loginError": "Awtomatik başlangyjy üýtgedip bolmady.",
+  "reasoningEffort": "Pikirleniş derejesi",
+  "refreshModels": "Modelleri täzele",
+  "modelCatalogUnavailable": "Modelleri ýükläp bolmady."
 }

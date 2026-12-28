@@ -109,20 +109,35 @@ enum CodexCLI {
     }
 
     static func rewrite(_ message: String, prompt: String, tone: Tone, mode: RewriteMode = .edit,
-                        settings: CLISettings = CLISettings()) throws -> String {
-        try run(message, instructions: RewritePrompt.instructions(prompt: prompt, tone: tone, mode: mode), settings: settings)
+                        settings: CLISettings = CLISettings(), model: PromptModelSettings = PromptModelSettings()) throws -> String {
+        try run(message, instructions: RewritePrompt.instructions(prompt: prompt, tone: tone, mode: mode),
+                settings: settings, model: model)
     }
 
-    private static func run(_ message: String, instructions: String, settings: CLISettings) throws -> String {
+    static func configuredExecutable(for settings: CLISettings) throws -> URL {
         let configuredPath = (settings.executable.trimmingCharacters(in: .whitespacesAndNewlines) as NSString).expandingTildeInPath
-        let executable: URL
         if configuredPath.isEmpty, settings.provider == .codex, let detected = self.executable() {
-            executable = detected
-        } else if configuredPath.hasPrefix("/"), FileManager.default.isExecutableFile(atPath: configuredPath) {
-            executable = URL(fileURLWithPath: configuredPath)
-        } else {
+            return detected
+        }
+        guard configuredPath.hasPrefix("/"), FileManager.default.isExecutableFile(atPath: configuredPath) else {
             throw Failure.notInstalled
         }
+        return URL(fileURLWithPath: configuredPath)
+    }
+
+    static func environment(for executable: URL) -> [String: String] {
+        var environment = ProcessInfo.processInfo.environment
+        environment["PATH"] = [
+            executable.deletingLastPathComponent().path,
+            environment["PATH"] ?? "",
+            "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        ].filter { !$0.isEmpty }.joined(separator: ":")
+        return environment
+    }
+
+    private static func run(_ message: String, instructions: String, settings: CLISettings,
+                            model: PromptModelSettings) throws -> String {
+        let executable = try configuredExecutable(for: settings)
         let fm = FileManager.default
         let work = fm.temporaryDirectory.appendingPathComponent("replika-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: work, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
@@ -152,21 +167,15 @@ enum CodexCLI {
         process.currentDirectoryURL = work
         process.standardInput = input
         process.standardError = diagnostics
-        var environment = ProcessInfo.processInfo.environment
-        environment["PATH"] = [
-            executable.deletingLastPathComponent().path,
-            environment["PATH"] ?? "",
-            "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
-        ].filter { !$0.isEmpty }.joined(separator: ":")
-        process.environment = environment
+        process.environment = environment(for: executable)
         var stdout: FileHandle?
         defer { try? stdout?.close() }
         switch settings.provider {
         case .codex:
             // A JSON string with unescaped slashes is also a TOML basic string.
             let configValue = String(decoding: try encoder.encode(instructions), as: UTF8.self)
-            let model = settings.model.trimmingCharacters(in: .whitespacesAndNewlines)
-            let modelArgument = model.isEmpty ? [] : ["--model", model]
+            let modelArgument = model.model.isEmpty ? [] : ["--model", model.model]
+            let effortArgument = model.effort.isEmpty ? [] : ["--effort", model.effort]
             process.standardOutput = FileHandle.nullDevice
             process.arguments = [
                 "exec",
@@ -174,10 +183,10 @@ enum CodexCLI {
                 "--sandbox", "read-only", "--web-search", "disabled", "--no-subagents",
                 "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins",
                 "--disable", "hooks", "--disable", "browser_use", "--disable", "computer_use",
-                "--disable", "memories", "--effort", "low", "--color", "never",
+                "--disable", "memories", "--color", "never",
                 "-c", "approval_policy=\"never\"",
                 "-c", "developer_instructions=\(configValue)"
-            ] + modelArgument + ["-o", outputURL.path, "-"]
+            ] + modelArgument + effortArgument + ["-o", outputURL.path, "-"]
         case .custom:
             try Data().write(to: outputURL)
             let output = try FileHandle(forWritingTo: outputURL)

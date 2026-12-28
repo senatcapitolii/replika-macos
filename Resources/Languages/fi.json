@@ -63,5 +63,8 @@
   "general": "Yleiset",
   "startAtLogin": "Avaa kirjauduttaessa",
   "loginApproval": "Hyväksy kirjautumiskohteissa",
-  "loginError": "Automaattista käynnistystä ei voitu muuttaa."
+  "loginError": "Automaattista käynnistystä ei voitu muuttaa.",
+  "reasoningEffort": "Päättelyn taso",
+  "refreshModels": "Päivitä mallit",
+  "modelCatalogUnavailable": "Malleja ei voitu ladata."
 }

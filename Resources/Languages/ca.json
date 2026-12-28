@@ -63,5 +63,8 @@
   "general": "General",
   "startAtLogin": "Inicia en iniciar sessió",
   "loginApproval": "Autoritza als ítems d’inici de sessió",
-  "loginError": "No s’ha pogut canviar l’inici automàtic."
+  "loginError": "No s’ha pogut canviar l’inici automàtic.",
+  "reasoningEffort": "Esforç de raonament",
+  "refreshModels": "Actualitza els models",
+  "modelCatalogUnavailable": "No s’han pogut carregar els models."
 }

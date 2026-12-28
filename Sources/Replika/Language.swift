@@ -6,6 +6,7 @@ enum TextKey: String, CaseIterable {
     case new, copied, copy, original, revised, composed, voiceInstruction
     case preparing, recording, transcribing, ready, submit, cancel, working
     case prompts, reset, save, restore, cli, custom, executable, arguments, model
+    case reasoningEffort, refreshModels, modelCatalogUnavailable
     case micPermission, micError, speechNotSupported, noSpeech, speechInterrupted
     case cliMissing, cliLogin, cliNetwork, cliTimeout, cliError, clipboardError
     case editPrompt, composePrompt, quit, editMenu, undo, redo, cut, paste, selectAll

@@ -63,5 +63,8 @@
   "general": "Агульныя",
   "startAtLogin": "Запускаць пры ўваходзе",
   "loginApproval": "Дазволіць у элементах уваходу",
-  "loginError": "Не ўдалося змяніць аўтазапуск."
+  "loginError": "Не ўдалося змяніць аўтазапуск.",
+  "reasoningEffort": "Узровень разважання",
+  "refreshModels": "Абнавіць мадэлі",
+  "modelCatalogUnavailable": "Не ўдалося загрузіць мадэлі."
 }

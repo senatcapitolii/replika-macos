@@ -63,5 +63,8 @@
   "general": "Jumla",
   "startAtLogin": "Anza wakati wa kuingia",
   "loginApproval": "Idhinisha katika Vipengee vya Kuingia",
-  "loginError": "Haikuwezekana kubadili kuanza kiotomatiki."
+  "loginError": "Haikuwezekana kubadili kuanza kiotomatiki.",
+  "reasoningEffort": "Kiwango cha kufikiri",
+  "refreshModels": "Onyesha upya modeli",
+  "modelCatalogUnavailable": "Imeshindikana kupakia modeli."
 }

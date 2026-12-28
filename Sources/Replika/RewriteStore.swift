@@ -79,6 +79,10 @@ final class RewriteStore: ObservableObject {
     @Published private(set) var loginChangeFailed = false
     @Published var bubble = BubbleAnchor()
     @Published private var promptDrafts: [RewriteMode: String] = [:]
+    @Published private var promptModelDrafts: [RewriteMode: PromptModelSettings] = [:]
+    @Published private(set) var codexModels: [CodexModel] = []
+    @Published private(set) var loadingModels = false
+    @Published private(set) var modelCatalogUnavailable = false
     @Published private(set) var draftMode: RewriteMode = .edit
     @Published private(set) var voicePhase: VoicePhase?
     @Published private(set) var voiceMode: RewriteMode = .edit
@@ -100,7 +104,9 @@ final class RewriteStore: ObservableObject {
     private let clipboard: NSPasteboard
     var languageDidChange: (() -> Void)?
     private var savedPrompts: [RewriteMode: String]
+    private var savedPromptModels: [RewriteMode: PromptModelSettings]
     private var cliSettings: CLISettings
+    private var modelCatalogTask: Task<Void, Never>?
     private var presentation = UUID()
     private var permissionTask: Task<Void, Never>?
     private var dictation: SpeechDictation?
@@ -126,6 +132,10 @@ final class RewriteStore: ObservableObject {
             .flatMap { try? JSONDecoder().decode(CLISettings.self, from: $0) } ?? CLISettings()
         cliSettings = cli
         cliDraft = cli
+        let previousModel = cli.model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        savedPromptModels = preferences.data(forKey: "promptModels")
+            .flatMap { try? JSONDecoder().decode([RewriteMode: PromptModelSettings].self, from: $0) }
+            ?? [.edit: PromptModelSettings(model: previousModel), .compose: PromptModelSettings(model: previousModel)]
         let preferredLanguage = preferences.string(forKey: "language") ?? ""
         languageChoice = AppLanguage.codes.contains(preferredLanguage) ? preferredLanguage : ""
         dictationChoice = preferences.string(forKey: "dictationLanguage") ?? ""
@@ -148,6 +158,13 @@ final class RewriteStore: ObservableObject {
     var dictationCode: String { dictationChoice.isEmpty ? language.code : dictationChoice }
     var speechLocale: Locale? { SpeechDictation.locale(for: dictationCode) }
     var promptDraft: String { promptDrafts[promptMode] ?? language.prompt(for: promptMode) }
+    var usesCodex: Bool { cliSettings.provider == .codex }
+    var promptModelDraft: PromptModelSettings { promptModelDrafts[promptMode] ?? PromptModelSettings() }
+
+    var promptEfforts: [String] {
+        let model = promptModelDraft.model
+        return codexModels.first { model.isEmpty ? $0.isDefault == true : $0.id == model }?.efforts ?? []
+    }
 
     var editorText: String {
         guard voicePhase != nil, !transcript.isEmpty else { return draft }
@@ -173,6 +190,7 @@ final class RewriteStore: ObservableObject {
         draft = ""
         draftMode = .edit
         promptDrafts = [:]
+        promptModelDrafts = [:]
         selection = nil
         showingOriginal = false
         feedback = .idle
@@ -227,6 +245,7 @@ final class RewriteStore: ObservableObject {
             refreshAccessibility()
             refreshLoginItem()
             promptDrafts = savedPrompts
+            promptModelDrafts = savedPromptModels
             cliDraft = cliSettings
             page = .settings
         }
@@ -265,6 +284,41 @@ final class RewriteStore: ObservableObject {
         promptDrafts.removeValue(forKey: promptMode)
     }
 
+    func choosePromptModel(_ model: String) {
+        guard model != promptModelDraft.model else { return }
+        promptModelDrafts[promptMode] = PromptModelSettings(model: model)
+    }
+
+    func choosePromptEffort(_ effort: String) {
+        var selection = promptModelDraft
+        selection.effort = effort
+        promptModelDrafts[promptMode] = selection
+    }
+
+    func refreshModelCatalog() {
+        guard usesCodex, modelCatalogTask == nil else { return }
+        let settings = cliSettings
+        loadingModels = true
+        modelCatalogUnavailable = false
+        modelCatalogTask = Task { [weak self] in
+            let request = Task.detached(priority: .userInitiated) {
+                try CodexModelCatalog.load(settings: settings)
+            }
+            let result = await withTaskCancellationHandler {
+                await request.result
+            } onCancel: {
+                request.cancel()
+            }
+            guard !Task.isCancelled, let self else { return }
+            modelCatalogTask = nil
+            loadingModels = false
+            switch result {
+            case .success(let models): codexModels = models
+            case .failure: modelCatalogUnavailable = true
+            }
+        }
+    }
+
     func savePrompt() {
         for mode in RewriteMode.allCases {
             let clean = (promptDrafts[mode] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -272,10 +326,21 @@ final class RewriteStore: ObservableObject {
             savedPrompts[mode] = value
             preferences.set(value, forKey: Self.promptKey(mode))
         }
+        savedPromptModels = promptModelDrafts
+        if let data = try? JSONEncoder().encode(savedPromptModels) {
+            preferences.set(data, forKey: "promptModels")
+        }
         backToMessage()
     }
 
     func saveCLI() {
+        if cliSettings.provider != cliDraft.provider || cliSettings.executable != cliDraft.executable {
+            modelCatalogTask?.cancel()
+            modelCatalogTask = nil
+            codexModels = []
+            loadingModels = false
+            modelCatalogUnavailable = false
+        }
         cliSettings = cliDraft
         if let data = try? JSONEncoder().encode(cliSettings) {
             preferences.set(data, forKey: "cliSettings")
@@ -345,13 +410,14 @@ final class RewriteStore: ObservableObject {
                          completion: @escaping (Result<ProcessedMessage, Error>) -> Void) {
         let prompt = savedPrompts[mode] ?? language.prompt(for: mode)
         let settings = cliSettings
+        let model = savedPromptModels[mode] ?? PromptModelSettings()
         let tone = tone
         isProcessing = true
         Task {
             let result: Result<ProcessedMessage, Error>
             do {
                 let revised = try await Task.detached(priority: .userInitiated) {
-                    try CodexCLI.rewrite(original, prompt: prompt, tone: tone, mode: mode, settings: settings)
+                    try CodexCLI.rewrite(original, prompt: prompt, tone: tone, mode: mode, settings: settings, model: model)
                 }.value
                 let entry = HistoryEntry(original: original, revised: revised, tone: tone, mode: mode)
                 history.insert(entry, at: 0)

@@ -63,5 +63,8 @@
   "general": "Giştî",
   "startAtLogin": "Dema têketinê dest pê bike",
   "loginApproval": "Di hêmanên têketinê de erê bike",
-  "loginError": "Destpêka xweber nehat guherandin."
+  "loginError": "Destpêka xweber nehat guherandin.",
+  "reasoningEffort": "Asta ramandinê",
+  "refreshModels": "Modelan nû bike",
+  "modelCatalogUnavailable": "Model nehatin barkirin."
 }

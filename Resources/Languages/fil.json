@@ -63,5 +63,8 @@
   "general": "Pangkalahatan",
   "startAtLogin": "Simulan sa pag-log in",
   "loginApproval": "Aprubahan sa Login Items",
-  "loginError": "Hindi nabago ang awtomatikong pagsisimula."
+  "loginError": "Hindi nabago ang awtomatikong pagsisimula.",
+  "reasoningEffort": "Antas ng pangangatwiran",
+  "refreshModels": "I-refresh ang mga modelo",
+  "modelCatalogUnavailable": "Hindi ma-load ang mga modelo."
 }

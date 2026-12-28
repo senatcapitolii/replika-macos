@@ -63,5 +63,8 @@
   "general": "General",
   "startAtLogin": "Iniciar al iniciar sesión",
   "loginApproval": "Aprobar en Ítems de inicio",
-  "loginError": "No se pudo cambiar el inicio automático."
+  "loginError": "No se pudo cambiar el inicio automático.",
+  "reasoningEffort": "Esfuerzo de razonamiento",
+  "refreshModels": "Actualizar modelos",
+  "modelCatalogUnavailable": "No se pudieron cargar los modelos."
 }

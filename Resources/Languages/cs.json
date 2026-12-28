@@ -63,5 +63,8 @@
   "general": "Obecné",
   "startAtLogin": "Spustit při přihlášení",
   "loginApproval": "Povolit v položkách přihlášení",
-  "loginError": "Spouštění při přihlášení nelze změnit."
+  "loginError": "Spouštění při přihlášení nelze změnit.",
+  "reasoningEffort": "Úroveň uvažování",
+  "refreshModels": "Obnovit modely",
+  "modelCatalogUnavailable": "Modely se nepodařilo načíst."
 }

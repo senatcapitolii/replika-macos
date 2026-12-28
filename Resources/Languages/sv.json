@@ -63,5 +63,8 @@
   "general": "Allmänt",
   "startAtLogin": "Starta vid inloggning",
   "loginApproval": "Godkänn i Inloggningsobjekt",
-  "loginError": "Start vid inloggning kunde inte ändras."
+  "loginError": "Start vid inloggning kunde inte ändras.",
+  "reasoningEffort": "Resonemangsnivå",
+  "refreshModels": "Uppdatera modeller",
+  "modelCatalogUnavailable": "Det gick inte att läsa in modellerna."
 }

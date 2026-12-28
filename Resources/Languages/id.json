@@ -63,5 +63,8 @@
   "general": "Umum",
   "startAtLogin": "Mulai saat masuk",
   "loginApproval": "Setujui di Item Masuk",
-  "loginError": "Tidak dapat mengubah pengaturan mulai saat masuk."
+  "loginError": "Tidak dapat mengubah pengaturan mulai saat masuk.",
+  "reasoningEffort": "Tingkat penalaran",
+  "refreshModels": "Segarkan model",
+  "modelCatalogUnavailable": "Model tidak dapat dimuat."
 }

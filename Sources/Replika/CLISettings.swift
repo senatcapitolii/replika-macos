@@ -8,9 +8,15 @@ struct CLISettings: Codable, Equatable, Sendable {
     var provider: Provider = .codex
     var executable = ""
     var arguments = ""
-    var model = ""
+    // Older releases stored one model for both prompts here.
+    var model: String?
 
     var argumentList: [String] {
         arguments.split(whereSeparator: \.isNewline).map(String.init)
     }
+}
+
+struct PromptModelSettings: Codable, Equatable, Sendable {
+    var model = ""
+    var effort = ""
 }

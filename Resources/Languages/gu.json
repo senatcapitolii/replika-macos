@@ -63,5 +63,8 @@
   "general": "સામાન્ય",
   "startAtLogin": "લૉગ ઇન કરતી વખતે શરૂ કરો",
   "loginApproval": "લૉગિન આઇટમ્સમાં મંજૂરી આપો",
-  "loginError": "સ્વચાલિત શરૂઆત બદલી શકાઈ નહીં."
+  "loginError": "સ્વચાલિત શરૂઆત બદલી શકાઈ નહીં.",
+  "reasoningEffort": "તર્કનું સ્તર",
+  "refreshModels": "મોડલ રિફ્રેશ કરો",
+  "modelCatalogUnavailable": "મોડલ લોડ કરી શકાયાં નહીં."
 }

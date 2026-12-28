@@ -63,5 +63,8 @@
   "general": "عمومی",
   "startAtLogin": "اجرا هنگام ورود",
   "loginApproval": "تأیید در موارد ورود",
-  "loginError": "تغییر اجرای خودکار ممکن نبود."
+  "loginError": "تغییر اجرای خودکار ممکن نبود.",
+  "reasoningEffort": "سطح استدلال",
+  "refreshModels": "تازه‌سازی مدل‌ها",
+  "modelCatalogUnavailable": "بارگیری مدل‌ها ممکن نبود."
 }

@@ -63,5 +63,8 @@
   "general": "Generelt",
   "startAtLogin": "Start ved login",
   "loginApproval": "Godkend under Log ind-emner",
-  "loginError": "Kunne ikke ændre start ved login."
+  "loginError": "Kunne ikke ændre start ved login.",
+  "reasoningEffort": "Ræsonneringsniveau",
+  "refreshModels": "Opdater modeller",
+  "modelCatalogUnavailable": "Modellerne kunne ikke indlæses."
 }

@@ -63,5 +63,8 @@
   "general": "Bendrieji",
   "startAtLogin": "Paleisti prisijungus",
   "loginApproval": "Patvirtinti prisijungimo elementuose",
-  "loginError": "Nepavyko pakeisti automatinio paleidimo."
+  "loginError": "Nepavyko pakeisti automatinio paleidimo.",
+  "reasoningEffort": "Samprotavimo lygis",
+  "refreshModels": "Atnaujinti modelius",
+  "modelCatalogUnavailable": "Nepavyko įkelti modelių."
 }

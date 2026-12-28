@@ -63,5 +63,8 @@
   "general": "Ĝenerala",
   "startAtLogin": "Startu ĉe ensaluto",
   "loginApproval": "Aprobu en la ensalutiloj",
-  "loginError": "Ne eblis ŝanĝi aŭtomatan starton."
+  "loginError": "Ne eblis ŝanĝi aŭtomatan starton.",
+  "reasoningEffort": "Rezonada nivelo",
+  "refreshModels": "Refreŝigi modelojn",
+  "modelCatalogUnavailable": "Ne eblis ŝargi la modelojn."
 }

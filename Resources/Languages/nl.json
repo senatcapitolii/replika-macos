@@ -63,5 +63,8 @@
   "general": "Algemeen",
   "startAtLogin": "Start bij inloggen",
   "loginApproval": "Keur goed bij Inloggen",
-  "loginError": "Automatisch starten kon niet worden gewijzigd."
+  "loginError": "Automatisch starten kon niet worden gewijzigd.",
+  "reasoningEffort": "Redeneerniveau",
+  "refreshModels": "Modellen vernieuwen",
+  "modelCatalogUnavailable": "De modellen konden niet worden geladen."
 }

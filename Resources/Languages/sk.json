@@ -63,5 +63,8 @@
   "general": "Všeobecné",
   "startAtLogin": "Spustiť pri prihlásení",
   "loginApproval": "Schváliť v položkách prihlásenia",
-  "loginError": "Spúšťanie pri prihlásení sa nepodarilo zmeniť."
+  "loginError": "Spúšťanie pri prihlásení sa nepodarilo zmeniť.",
+  "reasoningEffort": "Úroveň uvažovania",
+  "refreshModels": "Obnoviť modely",
+  "modelCatalogUnavailable": "Modely sa nepodarilo načítať."
 }

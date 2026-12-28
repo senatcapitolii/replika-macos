@@ -63,5 +63,8 @@
   "general": "Ġenerali",
   "startAtLogin": "Ibda mad-dħul",
   "loginApproval": "Approva f’Oġġetti tad-Dħul",
-  "loginError": "L-istartjar awtomatiku ma setax jinbidel."
+  "loginError": "L-istartjar awtomatiku ma setax jinbidel.",
+  "reasoningEffort": "Livell ta’ raġunament",
+  "refreshModels": "Aġġorna l-mudelli",
+  "modelCatalogUnavailable": "Ma setgħux jitgħabbew il-mudelli."
 }

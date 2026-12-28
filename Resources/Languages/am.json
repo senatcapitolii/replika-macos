@@ -63,5 +63,8 @@
   "general": "አጠቃላይ",
   "startAtLogin": "ሲገቡ ይጀምር",
   "loginApproval": "በመግቢያ ንጥሎች ውስጥ ፍቀድ",
-  "loginError": "ራስ-ሰር መነሳትን መቀየር አልተቻለም።"
+  "loginError": "ራስ-ሰር መነሳትን መቀየር አልተቻለም።",
+  "reasoningEffort": "የማመዛዘን ደረጃ",
+  "refreshModels": "ሞዴሎችን አድስ",
+  "modelCatalogUnavailable": "ሞዴሎቹን መጫን አልተቻለም።"
 }

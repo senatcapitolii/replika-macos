@@ -26,9 +26,11 @@ You can select a separate dictation language from the languages your Mac support
 
 Edit the prompts for correction and composition separately in **Settings → Prompts**. Correction keeps the language of the draft unless your prompt asks for a translation.
 
+With Codex selected, each prompt has its own **Model** and **Reasoning effort**. Opening the Prompts tab asks the configured Codex CLI for its current model catalog. The effort menu shows the levels the selected model supports. **Automatic** uses Codex's defaults. Use the refresh button to reload the list, then save your selections with the prompts.
+
 ## CLI setup
 
-**OpenAI Codex CLI** is the default backend. Replika looks for `codex` in standard installation directories, in `PATH`, and inside ChatGPT.app. It uses your existing Codex sign-in. If you need to sign in, run `codex login` in Terminal. In **Settings → CLI**, you can provide a specific Codex executable path or model. Blank fields use automatic defaults.
+**OpenAI Codex CLI** is the default backend. Replika looks for `codex` in standard installation directories, in `PATH`, and inside ChatGPT.app. It uses your existing Codex sign-in. If you need to sign in, run `codex login` in Terminal. In **Settings → CLI**, you can provide a specific Codex executable path. Leave it blank for automatic detection.
 
 **Custom** works with a non-interactive CLI or adapter for the backend of your choice:
 
@@ -36,7 +38,7 @@ Edit the prompts for correction and composition separately in **Settings → Pro
 - Enter one argument per line. Replika passes each line as a single argument, including any spaces.
 - The command reads the prompt and a JSON object containing the message from UTF-8 `stdin`. It writes the finished text to UTF-8 `stdout` and exits with status `0`. Write diagnostics to `stderr`.
 
-Configure authentication in the CLI itself. For commands that return JSON or take the prompt as an argument, use an adapter that reads standard input and prints the finished text. Replika runs the configured executable with your account's permissions.
+Configure authentication, model, and reasoning effort in the custom command or its arguments. For commands that return JSON or take the prompt as an argument, use an adapter that reads standard input and prints the finished text. Replika runs the configured executable with your account's permissions.
 
 [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
 

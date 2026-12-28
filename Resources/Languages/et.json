@@ -63,5 +63,8 @@
   "general": "Üldine",
   "startAtLogin": "Käivita sisselogimisel",
   "loginApproval": "Kinnita sisselogimisüksustes",
-  "loginError": "Automaatkäivitust ei õnnestunud muuta."
+  "loginError": "Automaatkäivitust ei õnnestunud muuta.",
+  "reasoningEffort": "Arutlemise tase",
+  "refreshModels": "Värskenda mudeleid",
+  "modelCatalogUnavailable": "Mudeleid ei saanud laadida."
 }

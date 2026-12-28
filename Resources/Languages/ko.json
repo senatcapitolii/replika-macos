@@ -63,5 +63,8 @@
   "general": "일반",
   "startAtLogin": "로그인 시 시작",
   "loginApproval": "로그인 항목에서 허용",
-  "loginError": "로그인 시 시작 설정을 변경할 수 없습니다."
+  "loginError": "로그인 시 시작 설정을 변경할 수 없습니다.",
+  "reasoningEffort": "추론 수준",
+  "refreshModels": "모델 새로 고침",
+  "modelCatalogUnavailable": "모델을 불러올 수 없습니다."
 }

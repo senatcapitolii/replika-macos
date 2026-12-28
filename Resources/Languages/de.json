@@ -63,5 +63,8 @@
   "general": "Allgemein",
   "startAtLogin": "Bei der Anmeldung starten",
   "loginApproval": "In den Anmeldeobjekten genehmigen",
-  "loginError": "Der Start bei der Anmeldung konnte nicht geändert werden."
+  "loginError": "Der Start bei der Anmeldung konnte nicht geändert werden.",
+  "reasoningEffort": "Denkaufwand",
+  "refreshModels": "Modelle aktualisieren",
+  "modelCatalogUnavailable": "Modelle konnten nicht geladen werden."
 }

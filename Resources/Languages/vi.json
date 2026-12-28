@@ -63,5 +63,8 @@
   "general": "Cài đặt chung",
   "startAtLogin": "Khởi động khi đăng nhập",
   "loginApproval": "Cho phép trong Mục đăng nhập",
-  "loginError": "Không thể đổi thiết lập khởi động tự động."
+  "loginError": "Không thể đổi thiết lập khởi động tự động.",
+  "reasoningEffort": "Mức độ suy luận",
+  "refreshModels": "Làm mới các mô hình",
+  "modelCatalogUnavailable": "Không thể tải các mô hình."
 }

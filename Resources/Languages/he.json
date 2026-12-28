@@ -63,5 +63,8 @@
   "general": "כללי",
   "startAtLogin": "הפעלה בעת התחברות",
   "loginApproval": "אישור בפריטי התחברות",
-  "loginError": "לא ניתן היה לשנות את ההפעלה בהתחברות."
+  "loginError": "לא ניתן היה לשנות את ההפעלה בהתחברות.",
+  "reasoningEffort": "רמת החשיבה",
+  "refreshModels": "רענון מודלים",
+  "modelCatalogUnavailable": "לא ניתן היה לטעון את המודלים."
 }

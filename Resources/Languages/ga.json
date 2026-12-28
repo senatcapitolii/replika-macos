@@ -63,5 +63,8 @@
   "general": "Ginearálta",
   "startAtLogin": "Tosaigh ag logáil isteach",
   "loginApproval": "Ceadaigh i Míreanna Logála Isteach",
-  "loginError": "Níorbh fhéidir an tosú uathoibríoch a athrú."
+  "loginError": "Níorbh fhéidir an tosú uathoibríoch a athrú.",
+  "reasoningEffort": "Leibhéal réasúnaíochta",
+  "refreshModels": "Athnuaigh samhlacha",
+  "modelCatalogUnavailable": "Níorbh fhéidir na samhlacha a lódáil."
 }

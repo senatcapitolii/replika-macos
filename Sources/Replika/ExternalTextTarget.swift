@@ -7,7 +7,19 @@ import OSLog
 struct ExternalTextTarget {
     let selectedText: String
     let bounds: NSRect?
-    private let editor: Editor
+    private enum Origin {
+        case editor(Editor)
+        case selection(SelectionSource)
+
+        var pid: pid_t {
+            switch self {
+            case .editor(let editor): editor.pid
+            case .selection(let source): source.pid
+            }
+        }
+    }
+
+    private let origin: Origin
     private var activity: SelectionActivity?
     private nonisolated static let eventMarker: Int64 = 0x5265706c696b61
     private static let logger = Logger(subsystem: "local.replika.message-editor", category: "Selection")
@@ -40,14 +52,8 @@ struct ExternalTextTarget {
 
         nonisolated static func capture(pid: pid_t) -> ReviewField? {
             guard AXIsProcessTrusted(), !IsSecureEventInputEnabled(),
-                  let element = focusedElement(in: pid, timeout: 0.07),
+                  let element = focusedElement(in: pid, timeout: 0.07, allowsCopyOnlyEditor: false),
                   !isSecure(element), !hasMultipleRanges(element),
-                  attribute(element, "AXProtectedContent") as? Bool != true,
-                  attribute(element, "AXContainsProtectedContent") as? Bool != true,
-                  attribute(element, kAXEnabledAttribute) as? Bool != false,
-                  attribute(element, "AXEditable") as? Bool != false,
-                  let role = attribute(element, kAXRoleAttribute) as? String,
-                  [kAXTextAreaRole, kAXTextFieldRole].contains(role),
                   attribute(element, kAXSubroleAttribute) as? String != kAXSearchFieldSubrole,
                   let caret = selectionRange(in: element),
                   isSettable(element, kAXSelectedTextRangeAttribute),
@@ -200,32 +206,45 @@ struct ExternalTextTarget {
     }
 
     static func captureForShortcut() async -> ExternalTextTarget? {
-        guard let editor = focusedEditor() else {
-            logger.info("No accessible editor is focused")
-            return nil
-        }
-        let target = editor.accessibilityTarget
+        guard let source = SelectionSource.capture() else { return nil }
+        let editor = focusedEditor()
+        let target = editor?.accessibilityTarget
         if let target, !target.selectedText.isEmpty {
             logger.info("Captured selection through Accessibility")
             return target
         }
-        if editor.value == "" { return target }
+        if editor?.value == "", editor?.range?.length == 0 { return target }
 
-        // Some editors expose focus but implement text selection only through their copy action.
+        // The explicit shortcut also works in views that only expose a Copy action.
         let activity = SelectionActivity()
-        if let copied = await editor.copySelection(), activity.isUnchanged, !copied.isEmpty {
-            logger.info("Captured selection through the editor copy action")
-            return ExternalTextTarget(selectedText: copied, bounds: target?.bounds, editor: editor, activity: activity)
+        if let copied = await copySelection(from: source.pid, while: {
+            source.isCurrent() && editor?.isCurrent() != false
+        }), activity.isUnchanged, !copied.isEmpty {
+            logger.info("Captured selection through the copy action")
+            return ExternalTextTarget(selectedText: copied, bounds: target?.bounds,
+                                      origin: editor.map(Origin.editor) ?? .selection(source), activity: activity)
         }
         activity.stop()
-        return editor.isCurrent() ? target : nil
+        return source.isCurrent() && editor?.isCurrent() != false ? target : nil
     }
 
     func replace(with text: String) async -> Bool {
         defer { activity?.stop() }
+        let editor: Editor
+        switch origin {
+        case .editor(let target):
+            editor = target
+        case .selection(let source):
+            guard source.isCurrent() else { return false }
+            guard let target = Self.focusedEditor(), target.canReplace else {
+                return await pasteIntoSelection(text, source: source)
+            }
+            editor = target
+        }
         guard !Task.isCancelled, editor.isCurrent() else { return false }
         if let activity {
-            guard activity.isUnchanged, await editor.copySelection() == selectedText, activity.isUnchanged else { return false }
+            guard activity.isUnchanged, await Self.copySelection(from: editor.pid, while: editor.isCurrent) == selectedText,
+                  activity.isUnchanged else { return false }
         } else {
             guard editor.accessibilityTarget?.selectedText == selectedText else { return false }
         }
@@ -253,9 +272,19 @@ struct ExternalTextTarget {
         return true
     }
 
+    private func pasteIntoSelection(_ text: String, source: SelectionSource) async -> Bool {
+        guard !Task.isCancelled, let activity, activity.isUnchanged, !source.isReadOnly,
+              await Self.copySelection(from: source.pid, while: source.isCurrent) == selectedText,
+              activity.isUnchanged, source.isCurrent(), NSPasteboard.general.string(forType: .string) == text,
+              Self.postCommand(kVK_ANSI_V, to: source.pid) else { return false }
+        // The host accepted a Paste event, but exposes no editor value to verify the result.
+        Self.logger.info("Sent Paste to the unchanged selection in its source app")
+        return false
+    }
+
     func waitForApplicationFocus() async {
         for _ in 0..<8 {
-            if Task.isCancelled || NSWorkspace.shared.frontmostApplication?.processIdentifier == editor.pid { return }
+            if Task.isCancelled || NSWorkspace.shared.frontmostApplication?.processIdentifier == origin.pid { return }
             try? await Task.sleep(for: .milliseconds(25))
         }
     }
@@ -266,6 +295,12 @@ struct ExternalTextTarget {
         let element: AXUIElement
         let range: NSRange?
         let value: String?
+
+        var canReplace: Bool {
+            isSettable(element, kAXSelectedTextAttribute) || isSettable(element, kAXValueAttribute)
+                || (range != nil && isSettable(element, kAXSelectedTextRangeAttribute)
+                    && (attribute(element, "AXEditable") as? Bool != false))
+        }
 
         var accessibilityTarget: ExternalTextTarget? {
             let exposed = attribute(element, kAXSelectedTextAttribute) as? String
@@ -278,7 +313,7 @@ struct ExternalTextTarget {
                 return nil
             }
             let bounds = range.flatMap { textBounds(in: element, range: $0) }
-            return ExternalTextTarget(selectedText: text, bounds: bounds, editor: self)
+            return ExternalTextTarget(selectedText: text, bounds: bounds, origin: .editor(self))
         }
 
         func isCurrent() -> Bool {
@@ -296,27 +331,67 @@ struct ExternalTextTarget {
             return !Task.isCancelled && textValue(in: element) == expected
         }
 
-        func copySelection() async -> String? {
-            let clipboard = NSPasteboard.general
-            let baseline = clipboard.changeCount
-            guard isCurrent(), let saved = ClipboardSnapshot(clipboard), clipboard.changeCount == baseline,
-                  postCommand(kVK_ANSI_C, to: pid) else { return nil }
-            for _ in 0..<12 {
-                try? await Task.sleep(for: .milliseconds(20))
-                let current = clipboard.changeCount
-                if current == baseline {
-                    if Task.isCancelled { return nil }
-                    continue
-                }
-                // Leave a newer clipboard owner alone if another copy overtook this request.
-                guard current == baseline + 1 else { return nil }
-                let copied = clipboard.string(forType: .string)
-                guard clipboard.changeCount == current else { return nil }
-                saved.restore(to: clipboard)
-                return !Task.isCancelled && isCurrent() ? copied : nil
-            }
-            return nil
+    }
+
+    @MainActor
+    private struct SelectionSource {
+        let pid: pid_t
+        let focus: AXUIElement?
+        let window: AXUIElement?
+
+        var isReadOnly: Bool {
+            guard let focus else { return false }
+            return attribute(focus, "AXEditable") as? Bool == false
+                || attribute(focus, kAXEnabledAttribute) as? Bool == false
         }
+
+        static func capture() -> SelectionSource? {
+            guard isTrusted, !IsSecureEventInputEnabled(),
+                  let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+                  pid != ProcessInfo.processInfo.processIdentifier else { return nil }
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.20)
+            let focus = ownedElement(attribute(app, kAXFocusedUIElementAttribute), pid: pid, timeout: 0.20)
+                ?? ownedElement(attribute(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute), pid: pid, timeout: 0.20)
+            let window = ownedElement(attribute(app, kAXFocusedWindowAttribute), pid: pid, timeout: 0.20)
+            if let focus {
+                guard !isSecure(focus), attribute(focus, "AXProtectedContent") as? Bool != true,
+                      attribute(focus, "AXContainsProtectedContent") as? Bool != true else { return nil }
+            }
+            return SelectionSource(pid: pid, focus: focus, window: window)
+        }
+
+        func isCurrent() -> Bool {
+            guard let current = Self.capture(), pid == current.pid else { return false }
+            return Self.matches(focus, current.focus) && Self.matches(window, current.window)
+        }
+
+        private static func matches(_ lhs: AXUIElement?, _ rhs: AXUIElement?) -> Bool {
+            if let lhs, let rhs { return CFEqual(lhs, rhs) }
+            return lhs == nil && rhs == nil
+        }
+    }
+
+    private static func copySelection(from pid: pid_t, while isCurrent: () -> Bool) async -> String? {
+        let clipboard = NSPasteboard.general
+        let baseline = clipboard.changeCount
+        guard isCurrent(), let saved = ClipboardSnapshot(clipboard), clipboard.changeCount == baseline,
+              postCommand(kVK_ANSI_C, to: pid) else { return nil }
+        for _ in 0..<12 {
+            try? await Task.sleep(for: .milliseconds(20))
+            let current = clipboard.changeCount
+            if current == baseline {
+                if Task.isCancelled { return nil }
+                continue
+            }
+            // Leave a newer clipboard owner alone if another copy overtook this request.
+            guard current == baseline + 1 else { return nil }
+            let copied = clipboard.string(forType: .string)
+            guard clipboard.changeCount == current else { return nil }
+            saved.restore(to: clipboard)
+            return !Task.isCancelled && isCurrent() ? copied : nil
+        }
+        return nil
     }
 
     private struct ClipboardSnapshot {
@@ -367,26 +442,108 @@ struct ExternalTextTarget {
     private static func focusedEditor() -> Editor? {
         guard isTrusted, let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
               pid != ProcessInfo.processInfo.processIdentifier,
-              let element = focusedElement(in: pid), !isSecure(element), !hasMultipleRanges(element),
-              attribute(element, kAXEnabledAttribute) as? Bool != false else { return nil }
-        let role = attribute(element, kAXRoleAttribute) as? String
-        let textRoles = [kAXTextAreaRole, kAXTextFieldRole, kAXComboBoxRole]
-        guard role.map(textRoles.contains) == true ||
-                isSettable(element, kAXSelectedTextAttribute) || isSettable(element, kAXValueAttribute) else { return nil }
+              let element = focusedElement(in: pid), !hasMultipleRanges(element) else { return nil }
         return Editor(pid: pid, element: element, range: selectionRange(in: element), value: textValue(in: element))
     }
 
-    private nonisolated static func focusedElement(in pid: pid_t, timeout: Float = 0.25) -> AXUIElement? {
+    private nonisolated static func focusedElement(in pid: pid_t, timeout: Float = 0.25,
+                                                    allowsCopyOnlyEditor: Bool = true) -> AXUIElement? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, timeout)
-        guard let result = attribute(app, kAXFocusedUIElementAttribute) ??
-                attribute(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute),
-              CFGetTypeID(result) == AXUIElementGetTypeID() else { return nil }
-        let element = result as! AXUIElement
+        let reported = ownedElement(attribute(app, kAXFocusedUIElementAttribute), pid: pid, timeout: timeout)
+        if let reported {
+            guard !isSecure(reported) else { return nil }
+            if isTextEditor(reported, allowsCopyOnlyEditor: allowsCopyOnlyEditor) { return reported }
+        }
+        let window = ownedElement(attribute(app, kAXFocusedWindowAttribute), pid: pid, timeout: timeout)
+        let system = AXUIElementCreateSystemWide()
+        let focusAnswers = [attribute(system, kAXFocusedUIElementAttribute),
+                            window.flatMap { attribute($0, kAXFocusedUIElementAttribute) },
+                            reported.flatMap { attribute($0, kAXFocusedUIElementAttribute) }]
+        for answer in focusAnswers {
+            guard let focus = ownedElement(answer, pid: pid, timeout: timeout) else { continue }
+            guard !isSecure(focus) else { return nil }
+            if let editor = textEditorAncestor(of: focus, pid: pid, timeout: timeout,
+                                               allowsCopyOnlyEditor: allowsCopyOnlyEditor) {
+                return editor
+            }
+        }
+        guard let reported else { return nil }
+        if let editor = textEditorAncestor(of: reported, pid: pid, timeout: timeout,
+                                           allowsCopyOnlyEditor: allowsCopyOnlyEditor) {
+            return editor
+        }
+        return textEditorAtWebSelection(in: reported, pid: pid, timeout: timeout,
+                                        allowsCopyOnlyEditor: allowsCopyOnlyEditor)
+    }
+
+    private nonisolated static func ownedElement(_ value: CFTypeRef?, pid: pid_t, timeout: Float) -> AXUIElement? {
+        guard let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
+        let element = value as! AXUIElement
         var owner: pid_t = 0
         guard AXUIElementGetPid(element, &owner) == .success, owner == pid else { return nil }
         AXUIElementSetMessagingTimeout(element, timeout)
         return element
+    }
+
+    private nonisolated static func isTextEditor(_ element: AXUIElement, allowsCopyOnlyEditor: Bool) -> Bool {
+        guard !isSecure(element),
+              attribute(element, "AXProtectedContent") as? Bool != true,
+              attribute(element, "AXContainsProtectedContent") as? Bool != true,
+              attribute(element, kAXEnabledAttribute) as? Bool != false,
+              attribute(element, "AXEditable") as? Bool != false,
+              let role = attribute(element, kAXRoleAttribute) as? String else { return false }
+        if role == kAXTextAreaRole || role == kAXTextFieldRole { return true }
+        if role == "AXGroup" {
+            return attribute(element, "AXEditable") as? Bool == true
+                && isSettable(element, kAXSelectedTextRangeAttribute)
+        }
+        guard allowsCopyOnlyEditor, !["AXApplication", "AXWindow", "AXWebArea", "AXScrollArea"].contains(role) else {
+            return false
+        }
+        return role == kAXComboBoxRole || isSettable(element, kAXSelectedTextAttribute)
+            || (isSettable(element, kAXValueAttribute) && textValue(in: element) != nil)
+    }
+
+    private nonisolated static func textEditorAncestor(of element: AXUIElement, pid: pid_t, timeout: Float,
+                                                       allowsCopyOnlyEditor: Bool) -> AXUIElement? {
+        var current: AXUIElement? = element
+        for _ in 0..<12 {
+            guard let node = current, !isSecure(node) else { break }
+            if isTextEditor(node, allowsCopyOnlyEditor: allowsCopyOnlyEditor) { return node }
+            let role = attribute(node, kAXRoleAttribute) as? String
+            if role == "AXWebArea" || role == "AXWindow" { break }
+            current = ownedElement(attribute(node, kAXParentAttribute), pid: pid, timeout: timeout)
+        }
+        return nil
+    }
+
+    // Chromium can report a web container as the focused object. Use its selection only
+    // when both ends resolve to the same field and that field still advertises keyboard focus.
+    private nonisolated static func textEditorAtWebSelection(in element: AXUIElement, pid: pid_t, timeout: Float,
+                                                             allowsCopyOnlyEditor: Bool) -> AXUIElement? {
+        var current: AXUIElement? = element
+        for _ in 0..<12 {
+            guard let node = current, let role = attribute(node, kAXRoleAttribute) as? String,
+                  ["AXWebArea", "AXGroup", "AXScrollArea"].contains(role) else { break }
+            if let selection = attribute(node, "AXSelectedTextMarkerRange"),
+               CFGetTypeID(selection) == AXTextMarkerRangeGetTypeID() {
+                let range = selection as! AXTextMarkerRange
+                let endpoints = [AXTextMarkerRangeCopyStartMarker(range), AXTextMarkerRangeCopyEndMarker(range)]
+                let editors = endpoints.compactMap { marker in
+                    ownedElement(parameterized(node, "AXUIElementForTextMarker", marker), pid: pid, timeout: timeout)
+                        .flatMap { textEditorAncestor(of: $0, pid: pid, timeout: timeout,
+                                                      allowsCopyOnlyEditor: allowsCopyOnlyEditor) }
+                }
+                if editors.count == 2, CFEqual(editors[0], editors[1]),
+                   attribute(editors[0], kAXFocusedAttribute) as? Bool == true {
+                    return editors[0]
+                }
+            }
+            if role == "AXWebArea" { break }
+            current = ownedElement(attribute(node, kAXParentAttribute), pid: pid, timeout: timeout)
+        }
+        return nil
     }
 
     private nonisolated static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {

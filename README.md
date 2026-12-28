@@ -13,7 +13,7 @@ Click outside the panel or switch apps to close it. Right-click the menu bar ico
 
 ## Rewrite in place
 
-- Enable **Apply corrections automatically** in **Settings → Input**. Then select text in an editable field and press **Control–Option–Command–Space**. Animated sparkles appear by the pointer while Replika processes the selection and replaces it in place.
+- Enable **Apply corrections automatically** in **Settings → Input**. Then select text and press **Control–Option–Command–Space**. Animated sparkles appear while Replika processes the selection. Replika replaces editable selections and copies the result when the source is read-only. This shortcut is independent of the app list for interactive review.
 - The same setting inserts a result at your original cursor position when you submit a draft from the panel with **Return**. The **Correct** button shows the result in the panel and copies it to the clipboard.
 - Set the font size for drafts, results, and prompts in **Settings → Input**.
 - Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, the result remains in the clipboard and history.

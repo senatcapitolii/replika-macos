@@ -1,0 +1,302 @@
+import AppKit
+import Carbon.HIToolbox
+import OSLog
+import SwiftUI
+
+@MainActor
+final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private final class FloatingPanel: NSPanel {
+        override var canBecomeKey: Bool { true }
+        override var canBecomeMain: Bool { false }
+    }
+
+    private let store = RewriteStore()
+    private var statusItem: NSStatusItem?
+    private var panel: FloatingPanel?
+    private var targetAtOpen: ExternalTextTarget?
+    private lazy var inlineProgress = InlineProgress()
+    private var rewritingSelection = false
+    private var insertionTask: Task<Void, Never>?
+    private var hotKey: EventHotKeyRef?
+    private var hotKeyHandler: EventHandlerRef?
+    private var outsideMonitor: Any?
+    private var keyboardMonitor: Any?
+    private var isDismissing = false
+    private static let hotKeySignature: OSType = 0x52706c6b
+    private static let logger = Logger(subsystem: "local.replika.message-editor", category: "Panel")
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = item
+        item.button?.image = IconArtwork.menuImage()
+        item.button?.target = self
+        item.button?.action = #selector(statusPressed)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        store.languageDidChange = { [weak self] in self?.applyLanguage() }
+        applyLanguage()
+
+        registerShortcut()
+        let events = NSWorkspace.shared.notificationCenter
+        events.addObserver(self, selector: #selector(activeSpaceChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        events.addObserver(self, selector: #selector(activeApplicationChanged(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+    }
+
+    private func applyLanguage() {
+        let language = store.language
+        statusItem?.button?.toolTip = language.appName
+        statusItem?.button?.setAccessibilityLabel(language.appName)
+        panel?.title = language.appName
+        NSApp.mainMenu = Replika.makeMainMenu(language)
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        presentFromStatusItem()
+        return false
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        store.close()
+        insertionTask?.cancel()
+        inlineProgress.hide()
+        stopMonitoring()
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        if let hotKeyHandler { RemoveEventHandler(hotKeyHandler) }
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+
+    @objc private func statusPressed() {
+        guard let button = statusItem?.button else { return }
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            dismiss()
+            let menu = NSMenu()
+            let quit = NSMenuItem(title: store.language.text(.quit), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            quit.target = NSApp
+            menu.addItem(quit)
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY - 2), in: button)
+            return
+        }
+        if panel?.isVisible == true {
+            dismiss()
+        } else {
+            presentFromStatusItem()
+        }
+    }
+
+    private func presentFromStatusItem() {
+        let target = store.autoInsert && panel?.isVisible != true ? ExternalTextTarget.capture() : nil
+        guard let button = statusItem?.button, let window = button.window, window.isVisible else {
+            present(at: NSEvent.mouseLocation, centered: false, target: target)
+            return
+        }
+        let bounds = window.convertToScreen(button.convert(button.bounds, to: nil))
+        present(at: NSPoint(x: bounds.midX, y: bounds.minY), centered: true, target: target)
+    }
+
+    private func registerShortcut() {
+        var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        let target = GetApplicationEventTarget()
+        let status = InstallEventHandler(target, { _, event, context in
+            guard let event, let context else { return OSStatus(eventNotHandledErr) }
+            var identifier = EventHotKeyID()
+            let result = GetEventParameter(
+                event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                MemoryLayout<EventHotKeyID>.size, nil, &identifier
+            )
+            guard result == noErr, identifier.signature == 0x52706c6b, identifier.id == 1 else {
+                return OSStatus(eventNotHandledErr)
+            }
+            let controller = Unmanaged<PanelController>.fromOpaque(context).takeUnretainedValue()
+            DispatchQueue.main.async { controller.shortcutPressed() }
+            return noErr
+        }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &hotKeyHandler)
+        guard status == noErr else {
+            Self.logger.error("Could not install the shortcut handler (\(status))")
+            store.setHotKeyAvailability(false)
+            return
+        }
+        let identifier = EventHotKeyID(signature: Self.hotKeySignature, id: 1)
+        let registration = RegisterEventHotKey(
+            UInt32(kVK_Space), UInt32(controlKey | optionKey | cmdKey), identifier, target, 0, &hotKey
+        )
+        store.setHotKeyAvailability(registration == noErr)
+        if registration == noErr {
+            Self.logger.notice("Registered the global shortcut")
+        } else {
+            Self.logger.error("Could not register the global shortcut (\(registration))")
+        }
+    }
+
+    private func shortcutPressed() {
+        guard !rewritingSelection, insertionTask == nil else { return }
+        let cursor = NSEvent.mouseLocation
+        let target = panel?.isVisible == true ? nil : ExternalTextTarget.capture()
+        if let target, store.submitSelectedText(target.selectedText, completion: { [weak self] result in
+            self?.selectionProcessed(result, target: target)
+        }) {
+            rewritingSelection = true
+            inlineProgress.show(store.language.text(.working), bounds: target.bounds, rightToLeft: store.language.isRightToLeft)
+            return
+        }
+        present(at: cursor, centered: false, target: target)
+    }
+
+    private func selectionProcessed(_ result: Result<RewriteStore.ProcessedMessage, Error>, target: ExternalTextTarget) {
+        rewritingSelection = false
+        switch result {
+        case .success(let message):
+            insert(message, into: target)
+        case .failure(let error):
+            inlineProgress.show(store.cliError(error), bounds: target.bounds, icon: "exclamationmark.circle",
+                                rightToLeft: store.language.isRightToLeft)
+        }
+    }
+
+    private func insertionForReturn() -> RewriteStore.Insertion? {
+        guard store.autoInsert, let target = targetAtOpen else { return nil }
+        return { [weak self] message in
+            guard let self, store.autoInsert, let panel, panel.isVisible else { return }
+            dismiss()
+            insert(message, into: target)
+        }
+    }
+
+    private func insert(_ message: RewriteStore.ProcessedMessage, into target: ExternalTextTarget) {
+        insertionTask = Task { [weak self] in
+            guard let self else { return }
+            // Order out the composition panel before checking the original app's focused field.
+            await Task.yield()
+            let inserted = await target.replace(with: message.entry.revised)
+            insertionTask = nil
+            guard !Task.isCancelled else { return }
+            if inserted {
+                inlineProgress.hide()
+            } else {
+                let key: TextKey = message.copied ? .copied : .clipboardError
+                inlineProgress.show(store.language.text(key), bounds: target.bounds,
+                                    icon: message.copied ? "doc.on.clipboard" : "exclamationmark.circle",
+                                    rightToLeft: store.language.isRightToLeft)
+            }
+        }
+    }
+
+    private func makePanel() -> FloatingPanel {
+        let window = FloatingPanel(
+            contentRect: NSRect(origin: .zero, size: PanelView.size),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = store.language.appName
+        window.isFloatingPanel = true
+        window.level = .popUpMenu
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = true
+        window.hidesOnDeactivate = false
+        window.becomesKeyOnlyIfNeeded = false
+        window.animationBehavior = .utilityWindow
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: PanelView(store: store, submitWithReturn: { [weak self] in
+            guard let self else { return }
+            store.submit(insertion: insertionForReturn())
+        }))
+        window.delegate = self
+        return window
+    }
+
+    private func present(at anchor: NSPoint, centered: Bool, target: ExternalTextTarget?) {
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(anchor) }) ?? NSScreen.main else { return }
+        let window = panel ?? makePanel()
+        panel = window
+        let wasVisible = window.isVisible
+        let size = PanelView.size
+        let usable = screen.visibleFrame.insetBy(dx: 8, dy: 8)
+        let preferredX = anchor.x - (centered ? size.width / 2 : 34)
+        let below = anchor.y - 3 - size.height
+        let above = anchor.y + 3
+        let isBelow = centered || below >= usable.minY || above + size.height > usable.maxY
+        let preferredY = isBelow ? below : above
+        let x = min(max(preferredX, usable.minX), max(usable.minX, usable.maxX - size.width))
+        window.setFrameOrigin(NSPoint(
+            x: x,
+            y: min(max(preferredY, usable.minY), max(usable.minY, usable.maxY - size.height))
+        ))
+        store.bubble = BubbleAnchor(x: anchor.x - x, isBelow: isBelow)
+        if !wasVisible {
+            targetAtOpen = target
+            store.open()
+        }
+        window.makeKeyAndOrderFront(nil)
+        window.invalidateShadow()
+        Self.logger.info("Opened the panel (status item: \(centered))")
+        startMonitoring()
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        dismissOnFocusLoss()
+    }
+
+    @objc private func activeSpaceChanged() {
+        dismiss()
+        inlineProgress.hide()
+    }
+
+    @objc private func activeApplicationChanged(_ notification: Notification) {
+        guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+        dismissOnFocusLoss()
+    }
+
+    private func startMonitoring() {
+        if outsideMonitor == nil {
+            outsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
+                DispatchQueue.main.async { self?.dismissOnFocusLoss() }
+            }
+        }
+        if keyboardMonitor == nil {
+            keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, self.panel?.isVisible == true else { return event }
+                if event.keyCode == UInt16(kVK_Escape) {
+                    if self.store.voicePhase != nil {
+                        self.store.cancelDictation()
+                    } else if self.store.page == .message {
+                        self.dismiss()
+                    } else {
+                        self.store.backToMessage()
+                    }
+                    return nil
+                }
+                if self.store.voicePhase == .listening || self.store.voicePhase == .ready,
+                   event.keyCode == UInt16(kVK_Return) || event.keyCode == UInt16(kVK_ANSI_KeypadEnter),
+                   !event.modifierFlags.contains(.shift), !event.isARepeat {
+                    self.store.finishDictation(insertion: self.insertionForReturn())
+                    return nil
+                }
+                return event
+            }
+        }
+    }
+
+    private func dismissOnFocusLoss() {
+        // The system permission alerts briefly take focus away from the panel.
+        if store.voicePhase != .preparing { dismiss() }
+    }
+
+    private func stopMonitoring() {
+        if let outsideMonitor { NSEvent.removeMonitor(outsideMonitor) }
+        if let keyboardMonitor { NSEvent.removeMonitor(keyboardMonitor) }
+        outsideMonitor = nil
+        keyboardMonitor = nil
+    }
+
+    private func dismiss() {
+        guard !isDismissing, let panel, panel.isVisible else { return }
+        isDismissing = true
+        defer { isDismissing = false }
+        stopMonitoring()
+        targetAtOpen = nil
+        store.close()
+        panel.orderOut(nil)
+    }
+}

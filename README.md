@@ -1,0 +1,64 @@
+# Replika
+
+Replika is a native macOS menu bar app that turns rough drafts and spoken instructions into messages you can paste into any chat. Ask it to write a note to your manager, polish a reply to a colleague, or make a text to a friend sound more natural. Replika copies the result to your clipboard so you can review it and send it yourself.
+
+## Quick start
+
+1. Open **Replika.app** and click the sparkles icon in the menu bar. **Control–Option–Command–Space** opens the same panel at your pointer.
+2. Choose **Casual** or **Formal**, type a draft, and press **Return**. Use **Shift–Return** for a new line.
+3. For voice input, choose **From instructions** to tell Replika what to write, or **Dictate text** to speak the message itself. Press **Done** or **Return** to process it. Press **Esc** to cancel dictation.
+4. When the panel turns green, paste the result with **Command–V**. The top row opens the ten most recent messages. The circular arrow shows the original text or spoken instructions.
+
+Click outside the panel or switch apps to close it. Right-click the menu bar icon to quit.
+
+## Rewrite in place
+
+- To correct text you have already typed, select it in an editable field and press **Control–Option–Command–Space**. A small progress indicator appears above the selection while Replika processes and replaces the text.
+- To insert a draft from the panel at your original cursor position, enable **Insert automatically after Return** in **Settings → Input**. The **Correct** button shows the result in the panel and copies it to the clipboard.
+- Set the font size for drafts, results, and prompts in **Settings → Input**.
+- Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, the result remains in the clipboard and history.
+
+## Language and prompts
+
+Replika includes 68 interface languages. In **Settings → Language**, choose a language or select **Automatic** to follow your macOS preferences. Built-in prompts follow the interface language.
+
+You can select a separate dictation language from the languages your Mac supports. macOS asks for microphone and speech recognition access when you first use dictation.
+
+Edit the prompts for correction and composition separately in **Settings → Prompts**. Correction keeps the language of the draft unless your prompt asks for a translation.
+
+## CLI setup
+
+**OpenAI Codex CLI** is the default backend. Replika looks for `codex` in standard installation directories, in `PATH`, and inside ChatGPT.app. It uses your existing Codex sign-in. If you need to sign in, run `codex login` in Terminal. In **Settings → CLI**, you can provide a specific Codex executable path or model. Blank fields use automatic defaults.
+
+**Custom** works with a non-interactive CLI or adapter for the backend of your choice:
+
+- Enter the absolute path to an executable or script. It can start with `~`.
+- Enter one argument per line. Replika passes each line as a single argument, including any spaces.
+- The command reads the prompt and a JSON object containing the message from UTF-8 `stdin`. It writes the finished text to UTF-8 `stdout` and exits with status `0`. Write diagnostics to `stderr`.
+
+Configure authentication in the CLI itself. For commands that return JSON or take the prompt as an argument, use an adapter that reads standard input and prints the finished text. Replika runs the configured executable with your account's permissions.
+
+[Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
+
+## Data
+
+Replika stores history, prompts, and preferences locally. The configured CLI receives your typed draft or speech transcript. Dictation uses macOS speech recognition, with on-device recognition when the selected language supports it.
+
+## Build and install
+
+Requires macOS 14 or later and Xcode with Swift 6. To process messages, sign in to Codex CLI or configure your own command.
+
+```sh
+./Scripts/build.sh
+mkdir -p "$HOME/Applications"
+ditto "dist/Replika.app" "$HOME/Applications/Replika.app"
+open "$HOME/Applications/Replika.app"
+```
+
+To start Replika when you log in, add the installed app in **System Settings → General → Login Items & Extensions → Open at Login**, or run:
+
+```sh
+"$HOME/Applications/Replika.app/Contents/MacOS/Replika" --enable-login-item
+```
+
+The build script validates the dictionaries in `Resources/Languages/`, generates the app icon, and signs the app locally.

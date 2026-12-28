@@ -57,7 +57,11 @@
   "selectAll": "Vybrať všetko",
   "input": "Vstup",
   "fontSize": "Veľkosť písma",
-  "autoInsert": "Automaticky vložiť po stlačení Enteru",
+  "autoInsert": "Použiť opravy automaticky",
   "accessibilityNeeded": "Povoľte prístupnosť na vkladanie alebo nahrádzanie textu v iných apkách.",
-  "grantAccess": "Povoliť prístupnosť"
+  "grantAccess": "Povoliť prístupnosť",
+  "general": "Všeobecné",
+  "startAtLogin": "Spustiť pri prihlásení",
+  "loginApproval": "Schváliť v položkách prihlásenia",
+  "loginError": "Spúšťanie pri prihlásení sa nepodarilo zmeniť."
 }

@@ -57,7 +57,11 @@
   "selectAll": "Piliin lahat",
   "input": "Input",
   "fontSize": "Laki ng font",
-  "autoInsert": "Awtomatikong ipasok pagkatapos ng Enter",
+  "autoInsert": "Awtomatikong ilapat ang mga pagwawasto",
   "accessibilityNeeded": "Payagan ang Accessibility para magpasok o magpalit ng teksto sa ibang app.",
-  "grantAccess": "Payagan ang Accessibility"
+  "grantAccess": "Payagan ang Accessibility",
+  "general": "Pangkalahatan",
+  "startAtLogin": "Simulan sa pag-log in",
+  "loginApproval": "Aprubahan sa Login Items",
+  "loginError": "Hindi nabago ang awtomatikong pagsisimula."
 }

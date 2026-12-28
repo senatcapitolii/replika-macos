@@ -57,7 +57,11 @@
   "selectAll": "Agħżel kollox",
   "input": "Input",
   "fontSize": "Daqs tat-tipa",
-  "autoInsert": "Daħħal awtomatikament wara Enter",
+  "autoInsert": "Applika l-korrezzjonijiet awtomatikament",
   "accessibilityNeeded": "Ippermetti l-Aċċessibbiltà biex iddaħħal jew tissostitwixxi test f’apps oħra.",
-  "grantAccess": "Ippermetti l-Aċċessibbiltà"
+  "grantAccess": "Ippermetti l-Aċċessibbiltà",
+  "general": "Ġenerali",
+  "startAtLogin": "Ibda mad-dħul",
+  "loginApproval": "Approva f’Oġġetti tad-Dħul",
+  "loginError": "L-istartjar awtomatiku ma setax jinbidel."
 }

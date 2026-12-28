@@ -57,7 +57,11 @@
   "selectAll": "Selecciona-ho tot",
   "input": "Entrada",
   "fontSize": "Mida de la lletra",
-  "autoInsert": "Insereix automàticament després de Retorn",
+  "autoInsert": "Aplica les correccions automàticament",
   "accessibilityNeeded": "Permet l’accessibilitat per inserir o substituir text en altres aplicacions.",
-  "grantAccess": "Permet l’accessibilitat"
+  "grantAccess": "Permet l’accessibilitat",
+  "general": "General",
+  "startAtLogin": "Inicia en iniciar sessió",
+  "loginApproval": "Autoritza als ítems d’inici de sessió",
+  "loginError": "No s’ha pogut canviar l’inici automàtic."
 }

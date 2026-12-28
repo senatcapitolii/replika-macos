@@ -57,7 +57,11 @@
   "selectAll": "Hamısını seç",
   "input": "Daxiletmə",
   "fontSize": "Şrift ölçüsü",
-  "autoInsert": "Enter-dən sonra avtomatik yerləşdir",
+  "autoInsert": "Düzəlişləri avtomatik tətbiq et",
   "accessibilityNeeded": "Digər tətbiqlərdə mətn yerləşdirmək və ya əvəz etmək üçün əlçatanlığa icazə verin.",
-  "grantAccess": "Əlçatanlığa icazə ver"
+  "grantAccess": "Əlçatanlığa icazə ver",
+  "general": "Ümumi",
+  "startAtLogin": "Giriş zamanı başlat",
+  "loginApproval": "Giriş elementlərində təsdiqlə",
+  "loginError": "Avtomatik başlatmanı dəyişmək mümkün olmadı."
 }

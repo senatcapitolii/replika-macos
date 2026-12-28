@@ -57,7 +57,11 @@
   "selectAll": "Atlasīt visu",
   "input": "Ievade",
   "fontSize": "Fonta lielums",
-  "autoInsert": "Automātiski ievietot pēc Enter",
+  "autoInsert": "Automātiski piemērot labojumus",
   "accessibilityNeeded": "Atļaujiet pieejamību, lai ievietotu vai aizstātu tekstu citās lietotnēs.",
-  "grantAccess": "Atļaut pieejamību"
+  "grantAccess": "Atļaut pieejamību",
+  "general": "Vispārīgi",
+  "startAtLogin": "Palaist pēc pieteikšanās",
+  "loginApproval": "Atļaut pieteikšanās vienumos",
+  "loginError": "Neizdevās mainīt automātisko palaišanu."
 }

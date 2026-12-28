@@ -57,7 +57,11 @@
   "selectAll": "Izberi vse",
   "input": "Vnos",
   "fontSize": "Velikost pisave",
-  "autoInsert": "Samodejno vstavi po tipki Enter",
+  "autoInsert": "Samodejno uporabi popravke",
   "accessibilityNeeded": "Dovolite dostopnost za vstavljanje ali zamenjavo besedila v drugih aplikacijah.",
-  "grantAccess": "Dovoli dostopnost"
+  "grantAccess": "Dovoli dostopnost",
+  "general": "Splošno",
+  "startAtLogin": "Zaženi ob prijavi",
+  "loginApproval": "Odobri v elementih za prijavo",
+  "loginError": "Samodejnega zagona ni bilo mogoče spremeniti."
 }

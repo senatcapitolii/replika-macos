@@ -57,7 +57,11 @@
   "selectAll": "Pasirinkti viską",
   "input": "Įvestis",
   "fontSize": "Šrifto dydis",
-  "autoInsert": "Automatiškai įterpti paspaudus Enter",
+  "autoInsert": "Automatiškai taikyti pataisas",
   "accessibilityNeeded": "Suteikite pritaikymo neįgaliesiems prieigą, kad galėtumėte įterpti arba pakeisti tekstą kitose programose.",
-  "grantAccess": "Suteikti pritaikymo prieigą"
+  "grantAccess": "Suteikti pritaikymo prieigą",
+  "general": "Bendrieji",
+  "startAtLogin": "Paleisti prisijungus",
+  "loginApproval": "Patvirtinti prisijungimo elementuose",
+  "loginError": "Nepavyko pakeisti automatinio paleidimo."
 }

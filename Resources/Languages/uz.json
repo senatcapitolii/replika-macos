@@ -57,7 +57,11 @@
   "selectAll": "Barchasini tanlash",
   "input": "Kiritish",
   "fontSize": "Shrift oʻlchami",
-  "autoInsert": "Enter tugmasidan keyin avtomatik kiritish",
+  "autoInsert": "Tuzatishlarni avtomatik qoʻllash",
   "accessibilityNeeded": "Boshqa ilovalarda matn kiritish yoki almashtirish uchun maxsus imkoniyatlarga ruxsat bering.",
-  "grantAccess": "Maxsus imkoniyatlarga ruxsat berish"
+  "grantAccess": "Maxsus imkoniyatlarga ruxsat berish",
+  "general": "Umumiy",
+  "startAtLogin": "Tizimga kirganda ishga tushirish",
+  "loginApproval": "Kirish elementlarida tasdiqlang",
+  "loginError": "Avtomatik ishga tushirish sozlamasi oʻzgarmadi."
 }

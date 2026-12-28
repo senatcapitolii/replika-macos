@@ -1,24 +1,16 @@
 import AppKit
-import ServiceManagement
 
 @main
 struct Replika {
     @MainActor
     static func main() {
         let args = CommandLine.arguments
-        if args.count == 2 && (args[1] == "--enable-login-item" || args[1] == "--login-item-status") {
+        if args.count == 2 && ["--enable-login-item", "--disable-login-item", "--login-item-status"].contains(args[1]) {
             do {
-                let service = SMAppService.mainApp
-                if args[1] == "--enable-login-item", service.status == .notRegistered || service.status == .notFound {
-                    try service.register()
+                if args[1] != "--login-item-status" {
+                    try LoginItem.setEnabled(args[1] == "--enable-login-item")
                 }
-                switch service.status {
-                case .enabled: print("Login item: enabled")
-                case .requiresApproval: print("Login item: requires approval")
-                case .notRegistered: print("Login item: not registered")
-                case .notFound: print("Login item: application not found")
-                @unknown default: print("Login item: unknown status")
-                }
+                print(LoginItem.statusDescription)
             } catch {
                 report(error)
             }

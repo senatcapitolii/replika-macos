@@ -57,7 +57,11 @@
   "selectAll": "Pilih semua",
   "input": "Input",
   "fontSize": "Saiz fon",
-  "autoInsert": "Sisip secara automatik selepas Enter",
+  "autoInsert": "Gunakan pembetulan secara automatik",
   "accessibilityNeeded": "Benarkan Kebolehcapaian untuk menyisip atau menggantikan teks dalam app lain.",
-  "grantAccess": "Benarkan Kebolehcapaian"
+  "grantAccess": "Benarkan Kebolehcapaian",
+  "general": "Umum",
+  "startAtLogin": "Mula semasa log masuk",
+  "loginApproval": "Luluskan dalam Item Log Masuk",
+  "loginError": "Tetapan mula semasa log masuk tidak dapat diubah."
 }

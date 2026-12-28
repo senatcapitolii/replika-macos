@@ -57,7 +57,11 @@
   "selectAll": "Tout sélectionner",
   "input": "Saisie",
   "fontSize": "Taille du texte",
-  "autoInsert": "Insérer automatiquement après Retour",
+  "autoInsert": "Appliquer les corrections automatiquement",
   "accessibilityNeeded": "Autorisez l’accessibilité pour insérer ou remplacer du texte dans d’autres apps.",
-  "grantAccess": "Autoriser l’accessibilité"
+  "grantAccess": "Autoriser l’accessibilité",
+  "general": "Général",
+  "startAtLogin": "Lancer à l’ouverture de session",
+  "loginApproval": "Autoriser dans les éléments d’ouverture",
+  "loginError": "Impossible de modifier le lancement à l’ouverture."
 }

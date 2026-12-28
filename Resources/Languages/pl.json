@@ -57,7 +57,11 @@
   "selectAll": "Zaznacz wszystko",
   "input": "Wprowadzanie",
   "fontSize": "Rozmiar czcionki",
-  "autoInsert": "Wstaw automatycznie po naciśnięciu Enter",
+  "autoInsert": "Stosuj poprawki automatycznie",
   "accessibilityNeeded": "Zezwól na dostępność, aby wstawiać lub zastępować tekst w innych aplikacjach.",
-  "grantAccess": "Zezwól na dostępność"
+  "grantAccess": "Zezwól na dostępność",
+  "general": "Ogólne",
+  "startAtLogin": "Uruchamiaj przy logowaniu",
+  "loginApproval": "Zatwierdź w elementach logowania",
+  "loginError": "Nie udało się zmienić uruchamiania przy logowaniu."
 }

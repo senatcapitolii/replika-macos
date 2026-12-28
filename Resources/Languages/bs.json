@@ -57,7 +57,11 @@
   "selectAll": "Odaberi sve",
   "input": "Unos",
   "fontSize": "Veličina fonta",
-  "autoInsert": "Automatski umetni nakon Entera",
+  "autoInsert": "Primijeni ispravke automatski",
   "accessibilityNeeded": "Dozvolite pristupačnost za umetanje ili zamjenu teksta u drugim aplikacijama.",
-  "grantAccess": "Dozvoli pristupačnost"
+  "grantAccess": "Dozvoli pristupačnost",
+  "general": "Općenito",
+  "startAtLogin": "Pokreni pri prijavi",
+  "loginApproval": "Odobri u Stavkama za prijavu",
+  "loginError": "Nije moguće promijeniti automatsko pokretanje."
 }

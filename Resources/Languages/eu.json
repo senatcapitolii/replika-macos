@@ -57,7 +57,11 @@
   "selectAll": "Hautatu dena",
   "input": "Sarrera",
   "fontSize": "Letra-tamaina",
-  "autoInsert": "Txertatu automatikoki Enter sakatu ondoren",
+  "autoInsert": "Aplikatu zuzenketak automatikoki",
   "accessibilityNeeded": "Baimendu irisgarritasuna beste aplikazioetan testua txertatzeko edo ordezteko.",
-  "grantAccess": "Baimendu irisgarritasuna"
+  "grantAccess": "Baimendu irisgarritasuna",
+  "general": "Orokorra",
+  "startAtLogin": "Abiarazi saioa hastean",
+  "loginApproval": "Onartu saioko elementuetan",
+  "loginError": "Ezin izan da abio automatikoa aldatu."
 }

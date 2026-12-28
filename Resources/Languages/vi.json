@@ -57,7 +57,11 @@
   "selectAll": "Chọn tất cả",
   "input": "Nhập liệu",
   "fontSize": "Cỡ chữ",
-  "autoInsert": "Tự động chèn sau khi nhấn Enter",
+  "autoInsert": "Tự động áp dụng chỉnh sửa",
   "accessibilityNeeded": "Cho phép Trợ năng để chèn hoặc thay thế văn bản trong ứng dụng khác.",
-  "grantAccess": "Cho phép Trợ năng"
+  "grantAccess": "Cho phép Trợ năng",
+  "general": "Cài đặt chung",
+  "startAtLogin": "Khởi động khi đăng nhập",
+  "loginApproval": "Cho phép trong Mục đăng nhập",
+  "loginError": "Không thể đổi thiết lập khởi động tự động."
 }

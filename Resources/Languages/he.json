@@ -57,7 +57,11 @@
   "selectAll": "בחירת הכול",
   "input": "קלט",
   "fontSize": "גודל גופן",
-  "autoInsert": "הוספה אוטומטית אחרי Return",
+  "autoInsert": "החל תיקונים אוטומטית",
   "accessibilityNeeded": "יש לאפשר נגישות כדי להוסיף או להחליף טקסט ביישומים אחרים.",
-  "grantAccess": "אפשר נגישות"
+  "grantAccess": "אפשר נגישות",
+  "general": "כללי",
+  "startAtLogin": "הפעלה בעת התחברות",
+  "loginApproval": "אישור בפריטי התחברות",
+  "loginError": "לא ניתן היה לשנות את ההפעלה בהתחברות."
 }

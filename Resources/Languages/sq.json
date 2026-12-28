@@ -57,7 +57,11 @@
   "selectAll": "Përzgjidh të gjitha",
   "input": "Hyrja",
   "fontSize": "Madhësia e shkronjave",
-  "autoInsert": "Fut automatikisht pas Enter",
+  "autoInsert": "Zbato korrigjimet automatikisht",
   "accessibilityNeeded": "Lejo aksesueshmërinë për të futur ose zëvendësuar tekst në aplikacione të tjera.",
-  "grantAccess": "Lejo aksesueshmërinë"
+  "grantAccess": "Lejo aksesueshmërinë",
+  "general": "Të përgjithshme",
+  "startAtLogin": "Nisu në hyrje",
+  "loginApproval": "Mirato te Elementet e hyrjes",
+  "loginError": "Nuk u ndryshua nisja automatike."
 }

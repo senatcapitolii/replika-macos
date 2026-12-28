@@ -57,7 +57,11 @@
   "selectAll": "Selectează tot",
   "input": "Introducere",
   "fontSize": "Dimensiune font",
-  "autoInsert": "Inserează automat după Enter",
+  "autoInsert": "Aplică automat corecturile",
   "accessibilityNeeded": "Permite Accesibilitatea pentru a insera sau înlocui text în alte aplicații.",
-  "grantAccess": "Permite Accesibilitatea"
+  "grantAccess": "Permite Accesibilitatea",
+  "general": "General",
+  "startAtLogin": "Pornește la autentificare",
+  "loginApproval": "Aprobă în Articole de autentificare",
+  "loginError": "Pornirea automată nu a putut fi schimbată."
 }

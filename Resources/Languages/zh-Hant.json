@@ -57,7 +57,11 @@
   "selectAll": "全選",
   "input": "輸入",
   "fontSize": "字級",
-  "autoInsert": "按下 Return 後自動插入",
+  "autoInsert": "自動套用修正",
   "accessibilityNeeded": "允許輔助使用權限，即可在其他 App 中插入或取代文字。",
-  "grantAccess": "允許輔助使用"
+  "grantAccess": "允許輔助使用",
+  "general": "一般",
+  "startAtLogin": "登入時啟動",
+  "loginApproval": "在「登入項目」中允許",
+  "loginError": "無法更改登入啟動設定。"
 }

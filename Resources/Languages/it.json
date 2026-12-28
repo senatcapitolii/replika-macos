@@ -57,7 +57,11 @@
   "selectAll": "Seleziona tutto",
   "input": "Inserimento",
   "fontSize": "Dimensione del testo",
-  "autoInsert": "Inserisci automaticamente dopo Invio",
+  "autoInsert": "Applica automaticamente le correzioni",
   "accessibilityNeeded": "Consenti Accessibilità per inserire o sostituire testo in altre app.",
-  "grantAccess": "Consenti Accessibilità"
+  "grantAccess": "Consenti Accessibilità",
+  "general": "Generali",
+  "startAtLogin": "Avvia al login",
+  "loginApproval": "Approva in Elementi login",
+  "loginError": "Impossibile modificare l’avvio al login."
 }

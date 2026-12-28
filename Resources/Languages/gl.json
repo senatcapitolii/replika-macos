@@ -57,7 +57,11 @@
   "selectAll": "Seleccionar todo",
   "input": "Entrada",
   "fontSize": "Tamaño da letra",
-  "autoInsert": "Inserir automaticamente despois de Intro",
+  "autoInsert": "Aplicar as correccións automaticamente",
   "accessibilityNeeded": "Permite a accesibilidade para inserir ou substituír texto noutras aplicacións.",
-  "grantAccess": "Permitir accesibilidade"
+  "grantAccess": "Permitir accesibilidade",
+  "general": "Xeral",
+  "startAtLogin": "Iniciar ao abrir sesión",
+  "loginApproval": "Autorizar nos elementos de inicio de sesión",
+  "loginError": "Non se puido cambiar o inicio automático."
 }

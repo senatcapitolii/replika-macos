@@ -57,7 +57,11 @@
   "selectAll": "Markera allt",
   "input": "Inmatning",
   "fontSize": "Textstorlek",
-  "autoInsert": "Klistra in automatiskt efter returtangenten",
+  "autoInsert": "Tillämpa korrigeringar automatiskt",
   "accessibilityNeeded": "Tillåt Hjälpmedel för att infoga eller ersätta text i andra appar.",
-  "grantAccess": "Tillåt Hjälpmedel"
+  "grantAccess": "Tillåt Hjälpmedel",
+  "general": "Allmänt",
+  "startAtLogin": "Starta vid inloggning",
+  "loginApproval": "Godkänn i Inloggningsobjekt",
+  "loginError": "Start vid inloggning kunde inte ändras."
 }

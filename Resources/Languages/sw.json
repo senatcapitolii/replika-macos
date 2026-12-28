@@ -57,7 +57,11 @@
   "selectAll": "Chagua zote",
   "input": "Ingizo",
   "fontSize": "Ukubwa wa fonti",
-  "autoInsert": "Weka kiotomatiki baada ya Enter",
+  "autoInsert": "Tumia masahihisho kiotomatiki",
   "accessibilityNeeded": "Ruhusu Ufikivu ili kuingiza au kubadilisha maandishi katika programu nyingine.",
-  "grantAccess": "Ruhusu Ufikivu"
+  "grantAccess": "Ruhusu Ufikivu",
+  "general": "Jumla",
+  "startAtLogin": "Anza wakati wa kuingia",
+  "loginApproval": "Idhinisha katika Vipengee vya Kuingia",
+  "loginError": "Haikuwezekana kubadili kuanza kiotomatiki."
 }

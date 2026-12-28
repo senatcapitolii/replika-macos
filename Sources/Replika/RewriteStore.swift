@@ -33,10 +33,11 @@ final class RewriteStore: ObservableObject {
     }
 
     enum SettingsSection: CaseIterable {
-        case language, input, prompts, cli
+        case general, language, input, prompts, cli
 
         var title: TextKey {
             switch self {
+            case .general: .general
             case .language: .language
             case .input: .input
             case .prompts: .prompts
@@ -55,7 +56,7 @@ final class RewriteStore: ObservableObject {
 
     @Published var draft = ""
     @Published var promptMode: RewriteMode = .edit
-    @Published var settingsSection: SettingsSection = .language
+    @Published var settingsSection: SettingsSection = .general
     @Published var cliDraft: CLISettings
     @Published var languageChoice: String {
         didSet {
@@ -73,6 +74,9 @@ final class RewriteStore: ObservableObject {
         didSet { preferences.set(autoInsert, forKey: "autoInsertAfterReturn") }
     }
     @Published private(set) var accessibilityAllowed = false
+    @Published private(set) var startAtLogin = false
+    @Published private(set) var loginNeedsApproval = false
+    @Published private(set) var loginChangeFailed = false
     @Published var bubble = BubbleAnchor()
     @Published private var promptDrafts: [RewriteMode: String] = [:]
     @Published private(set) var draftMode: RewriteMode = .edit
@@ -221,10 +225,27 @@ final class RewriteStore: ObservableObject {
             backToMessage()
         } else {
             refreshAccessibility()
+            refreshLoginItem()
             promptDrafts = savedPrompts
             cliDraft = cliSettings
             page = .settings
         }
+    }
+
+    func refreshLoginItem() {
+        let status = LoginItem.status
+        loginNeedsApproval = status == .requiresApproval
+        startAtLogin = status == .enabled || loginNeedsApproval
+    }
+
+    func setStartAtLogin(_ enabled: Bool) {
+        loginChangeFailed = false
+        do {
+            try LoginItem.setEnabled(enabled)
+        } catch {
+            loginChangeFailed = true
+        }
+        refreshLoginItem()
     }
 
     func requestAccessibility() {

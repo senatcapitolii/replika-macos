@@ -57,7 +57,11 @@
   "selectAll": "Ählisini saýla",
   "input": "Giriş",
   "fontSize": "Şriftiň ululygy",
-  "autoInsert": "Enter-den soň awtomatik goý",
+  "autoInsert": "Düzedişleri awtomatik ulan",
   "accessibilityNeeded": "Başga programmalarda tekst goýmak ýa-da çalyşmak üçin elýeterlilige rugsat beriň.",
-  "grantAccess": "Elýeterlilige rugsat ber"
+  "grantAccess": "Elýeterlilige rugsat ber",
+  "general": "Umumy",
+  "startAtLogin": "Ulgama girilende başlat",
+  "loginApproval": "Giriş elementlerinde tassykla",
+  "loginError": "Awtomatik başlangyjy üýtgedip bolmady."
 }

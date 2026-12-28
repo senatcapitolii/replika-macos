@@ -57,7 +57,11 @@
   "selectAll": "모두 선택",
   "input": "입력",
   "fontSize": "글꼴 크기",
-  "autoInsert": "Return 후 자동 삽입",
+  "autoInsert": "교정 결과 자동 적용",
   "accessibilityNeeded": "다른 앱에 텍스트를 삽입하거나 교체하려면 손쉬운 사용을 허용하세요.",
-  "grantAccess": "손쉬운 사용 허용"
+  "grantAccess": "손쉬운 사용 허용",
+  "general": "일반",
+  "startAtLogin": "로그인 시 시작",
+  "loginApproval": "로그인 항목에서 허용",
+  "loginError": "로그인 시 시작 설정을 변경할 수 없습니다."
 }

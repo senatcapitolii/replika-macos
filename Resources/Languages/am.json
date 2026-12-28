@@ -57,7 +57,11 @@
   "selectAll": "ሁሉንም ምረጥ",
   "input": "ግቤት",
   "fontSize": "የቅርጸ ቁምፊ መጠን",
-  "autoInsert": "ከ Enter በኋላ ራስ-ሰር አስገባ",
+  "autoInsert": "እርማቶችን ራስ-ሰር ተግብር",
   "accessibilityNeeded": "በሌሎች መተግበሪያዎች ጽሑፍ ለማስገባት ወይም ለመተካት ተደራሽነትን ፍቀድ።",
-  "grantAccess": "ተደራሽነትን ፍቀድ"
+  "grantAccess": "ተደራሽነትን ፍቀድ",
+  "general": "አጠቃላይ",
+  "startAtLogin": "ሲገቡ ይጀምር",
+  "loginApproval": "በመግቢያ ንጥሎች ውስጥ ፍቀድ",
+  "loginError": "ራስ-ሰር መነሳትን መቀየር አልተቻለም።"
 }

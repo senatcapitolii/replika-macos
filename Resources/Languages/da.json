@@ -57,7 +57,11 @@
   "selectAll": "Vælg alt",
   "input": "Input",
   "fontSize": "Skriftstørrelse",
-  "autoInsert": "Indsæt automatisk efter Retur",
+  "autoInsert": "Anvend rettelser automatisk",
   "accessibilityNeeded": "Tillad Tilgængelighed for at indsætte eller erstatte tekst i andre apps.",
-  "grantAccess": "Tillad Tilgængelighed"
+  "grantAccess": "Tillad Tilgængelighed",
+  "general": "Generelt",
+  "startAtLogin": "Start ved login",
+  "loginApproval": "Godkend under Log ind-emner",
+  "loginError": "Kunne ikke ændre start ved login."
 }

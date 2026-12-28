@@ -10,6 +10,7 @@ enum TextKey: String, CaseIterable {
     case cliMissing, cliLogin, cliNetwork, cliTimeout, cliError, clipboardError
     case editPrompt, composePrompt, quit, editMenu, undo, redo, cut, paste, selectAll
     case input, fontSize, autoInsert, accessibilityNeeded, grantAccess
+    case general, startAtLogin, loginApproval, loginError
 }
 
 struct AppLanguage: Equatable {

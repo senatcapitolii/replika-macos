@@ -57,7 +57,11 @@
   "selectAll": "Roghnaigh uile",
   "input": "Ionchur",
   "fontSize": "Clómhéid",
-  "autoInsert": "Ionsáigh go huathoibríoch tar éis Return",
+  "autoInsert": "Cuir ceartúcháin i bhfeidhm go huathoibríoch",
   "accessibilityNeeded": "Ceadaigh Inrochtaineacht chun téacs a ionsá nó a athsholáthar in aipeanna eile.",
-  "grantAccess": "Ceadaigh Inrochtaineacht"
+  "grantAccess": "Ceadaigh Inrochtaineacht",
+  "general": "Ginearálta",
+  "startAtLogin": "Tosaigh ag logáil isteach",
+  "loginApproval": "Ceadaigh i Míreanna Logála Isteach",
+  "loginError": "Níorbh fhéidir an tosú uathoibríoch a athrú."
 }

@@ -57,7 +57,11 @@
   "selectAll": "Alles auswählen",
   "input": "Eingabe",
   "fontSize": "Schriftgröße",
-  "autoInsert": "Nach Return automatisch einsetzen",
+  "autoInsert": "Korrekturen automatisch anwenden",
   "accessibilityNeeded": "Erlaube Bedienungshilfen zum Einsetzen oder Ersetzen von Text in anderen Apps.",
-  "grantAccess": "Bedienungshilfen erlauben"
+  "grantAccess": "Bedienungshilfen erlauben",
+  "general": "Allgemein",
+  "startAtLogin": "Bei der Anmeldung starten",
+  "loginApproval": "In den Anmeldeobjekten genehmigen",
+  "loginError": "Der Start bei der Anmeldung konnte nicht geändert werden."
 }

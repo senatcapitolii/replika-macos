@@ -15,6 +15,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var panel: FloatingPanel?
     private var targetAtOpen: ExternalTextTarget?
     private lazy var inlineProgress = InlineProgress()
+    private var captureTask: Task<Void, Never>?
     private var rewritingSelection = false
     private var insertionTask: Task<Void, Never>?
     private var hotKey: EventHotKeyRef?
@@ -56,6 +57,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         store.close()
+        captureTask?.cancel()
         insertionTask?.cancel()
         inlineProgress.hide()
         stopMonitoring()
@@ -66,6 +68,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func statusPressed() {
         guard let button = statusItem?.button else { return }
+        captureTask?.cancel()
         if NSApp.currentEvent?.type == .rightMouseUp {
             dismiss()
             let menu = NSMenu()
@@ -127,26 +130,43 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func shortcutPressed() {
-        guard !rewritingSelection, insertionTask == nil else { return }
+        guard !rewritingSelection, captureTask == nil, insertionTask == nil else { return }
         let cursor = NSEvent.mouseLocation
-        let target = panel?.isVisible == true ? nil : ExternalTextTarget.capture()
-        if let target, store.submitSelectedText(target.selectedText, completion: { [weak self] result in
-            self?.selectionProcessed(result, target: target)
-        }) {
-            rewritingSelection = true
-            inlineProgress.show(store.language.text(.working), bounds: target.bounds, rightToLeft: store.language.isRightToLeft)
+        guard store.autoInsert, panel?.isVisible != true else {
+            present(at: cursor, centered: false, target: nil)
             return
         }
-        present(at: cursor, centered: false, target: target)
+        guard ExternalTextTarget.isTrusted else {
+            inlineProgress.show(store.language.text(.accessibilityNeeded), bounds: NSRect(origin: cursor, size: .zero),
+                                icon: "accessibility", rightToLeft: store.language.isRightToLeft)
+            return
+        }
+        let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        captureTask = Task { [weak self] in
+            guard let self else { return }
+            let target = await ExternalTextTarget.captureForShortcut()
+            captureTask = nil
+            guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
+            if let target, store.submitSelectedText(target.selectedText, completion: { [weak self] result in
+                self?.selectionProcessed(result, target: target, cursor: cursor)
+            }) {
+                rewritingSelection = true
+                inlineProgress.showProcessing(store.language.text(.working), at: cursor)
+                return
+            }
+            present(at: cursor, centered: false, target: target)
+        }
     }
 
-    private func selectionProcessed(_ result: Result<RewriteStore.ProcessedMessage, Error>, target: ExternalTextTarget) {
+    private func selectionProcessed(_ result: Result<RewriteStore.ProcessedMessage, Error>, target: ExternalTextTarget,
+                                    cursor: NSPoint) {
         rewritingSelection = false
+        let anchor = NSRect(origin: cursor, size: .zero)
         switch result {
         case .success(let message):
-            insert(message, into: target)
+            insert(message, into: target, feedbackBounds: anchor)
         case .failure(let error):
-            inlineProgress.show(store.cliError(error), bounds: target.bounds, icon: "exclamationmark.circle",
+            inlineProgress.show(store.cliError(error), bounds: anchor, icon: "exclamationmark.circle",
                                 rightToLeft: store.language.isRightToLeft)
         }
     }
@@ -160,7 +180,8 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    private func insert(_ message: RewriteStore.ProcessedMessage, into target: ExternalTextTarget) {
+    private func insert(_ message: RewriteStore.ProcessedMessage, into target: ExternalTextTarget,
+                        feedbackBounds: NSRect? = nil) {
         insertionTask = Task { [weak self] in
             guard let self else { return }
             // Order out the composition panel before checking the original app's focused field.
@@ -169,10 +190,11 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             insertionTask = nil
             guard !Task.isCancelled else { return }
             if inserted {
+                Self.logger.info("Inserted the processed text into its source editor")
                 inlineProgress.hide()
             } else {
                 let key: TextKey = message.copied ? .copied : .clipboardError
-                inlineProgress.show(store.language.text(key), bounds: target.bounds,
+                inlineProgress.show(store.language.text(key), bounds: feedbackBounds ?? target.bounds,
                                     icon: message.copied ? "doc.on.clipboard" : "exclamationmark.circle",
                                     rightToLeft: store.language.isRightToLeft)
             }
@@ -238,6 +260,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func activeSpaceChanged() {
+        captureTask?.cancel()
         dismiss()
         inlineProgress.hide()
     }

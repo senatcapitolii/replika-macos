@@ -57,7 +57,11 @@
   "selectAll": "全选",
   "input": "输入",
   "fontSize": "字号",
-  "autoInsert": "按回车后自动插入",
+  "autoInsert": "自动应用修改",
   "accessibilityNeeded": "允许辅助功能权限，即可在其他应用中插入或替换文本。",
-  "grantAccess": "允许辅助功能"
+  "grantAccess": "允许辅助功能",
+  "general": "通用",
+  "startAtLogin": "登录时启动",
+  "loginApproval": "在“登录项”中批准",
+  "loginError": "无法更改登录启动设置。"
 }

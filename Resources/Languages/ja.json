@@ -57,7 +57,11 @@
   "selectAll": "すべてを選択",
   "input": "入力",
   "fontSize": "フォントサイズ",
-  "autoInsert": "Return の後に自動挿入",
+  "autoInsert": "修正を自動で適用",
   "accessibilityNeeded": "他のアプリでテキストを挿入・置換するにはアクセシビリティを許可してください。",
-  "grantAccess": "アクセシビリティを許可"
+  "grantAccess": "アクセシビリティを許可",
+  "general": "一般",
+  "startAtLogin": "ログイン時に起動",
+  "loginApproval": "「ログイン項目」で許可",
+  "loginError": "ログイン時の起動を変更できませんでした。"
 }

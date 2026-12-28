@@ -57,7 +57,11 @@
   "selectAll": "Vali kõik",
   "input": "Sisestus",
   "fontSize": "Fondi suurus",
-  "autoInsert": "Sisesta automaatselt pärast Enterit",
+  "autoInsert": "Rakenda parandused automaatselt",
   "accessibilityNeeded": "Luba hõlbustus, et sisestada või asendada teksti teistes rakendustes.",
-  "grantAccess": "Luba hõlbustus"
+  "grantAccess": "Luba hõlbustus",
+  "general": "Üldine",
+  "startAtLogin": "Käivita sisselogimisel",
+  "loginApproval": "Kinnita sisselogimisüksustes",
+  "loginError": "Automaatkäivitust ei õnnestunud muuta."
 }

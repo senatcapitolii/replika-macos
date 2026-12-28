@@ -57,7 +57,11 @@
   "selectAll": "Tümünü Seç",
   "input": "Giriş",
   "fontSize": "Yazı tipi boyutu",
-  "autoInsert": "Enter’dan sonra otomatik ekle",
+  "autoInsert": "Düzeltmeleri otomatik uygula",
   "accessibilityNeeded": "Diğer uygulamalarda metin eklemek veya değiştirmek için Erişilebilirlik’e izin verin.",
-  "grantAccess": "Erişilebilirlik’e izin ver"
+  "grantAccess": "Erişilebilirlik’e izin ver",
+  "general": "Genel",
+  "startAtLogin": "Oturum açıldığında başlat",
+  "loginApproval": "Giriş Öğeleri’nde onayla",
+  "loginError": "Otomatik başlatma değiştirilemedi."
 }

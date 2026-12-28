@@ -57,7 +57,11 @@
   "selectAll": "Seleccionar todo",
   "input": "Entrada",
   "fontSize": "Tamaño de letra",
-  "autoInsert": "Insertar automáticamente después de Intro",
+  "autoInsert": "Aplicar correcciones automáticamente",
   "accessibilityNeeded": "Permite Accesibilidad para insertar o reemplazar texto en otras apps.",
-  "grantAccess": "Permitir Accesibilidad"
+  "grantAccess": "Permitir Accesibilidad",
+  "general": "General",
+  "startAtLogin": "Iniciar al iniciar sesión",
+  "loginApproval": "Aprobar en Ítems de inicio",
+  "loginError": "No se pudo cambiar el inicio automático."
 }

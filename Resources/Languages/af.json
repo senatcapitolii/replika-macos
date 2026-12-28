@@ -57,7 +57,11 @@
   "selectAll": "Kies alles",
   "input": "Invoer",
   "fontSize": "Lettergrootte",
-  "autoInsert": "Voeg outomaties in ná Enter",
+  "autoInsert": "Pas regstellings outomaties toe",
   "accessibilityNeeded": "Laat Toeganklikheid toe om teks in ander programme in te voeg of te vervang.",
-  "grantAccess": "Laat Toeganklikheid toe"
+  "grantAccess": "Laat Toeganklikheid toe",
+  "general": "Algemeen",
+  "startAtLogin": "Begin by aanmelding",
+  "loginApproval": "Keur dit in Aanmelditems goed",
+  "loginError": "Kon nie die outomatiese aanvang verander nie."
 }

@@ -13,8 +13,8 @@ Click outside the panel or switch apps to close it. Right-click the menu bar ico
 
 ## Rewrite in place
 
-- To correct text you have already typed, select it in an editable field and press **Control–Option–Command–Space**. A small progress indicator appears above the selection while Replika processes and replaces the text.
-- To insert a draft from the panel at your original cursor position, enable **Insert automatically after Return** in **Settings → Input**. The **Correct** button shows the result in the panel and copies it to the clipboard.
+- Enable **Apply corrections automatically** in **Settings → Input**. Then select text in an editable field and press **Control–Option–Command–Space**. Animated sparkles appear by the pointer while Replika processes the selection and replaces it in place.
+- The same setting inserts a result at your original cursor position when you submit a draft from the panel with **Return**. The **Correct** button shows the result in the panel and copies it to the clipboard.
 - Set the font size for drafts, results, and prompts in **Settings → Input**.
 - Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, the result remains in the clipboard and history.
 
@@ -55,7 +55,7 @@ ditto "dist/Replika.app" "$HOME/Applications/Replika.app"
 open "$HOME/Applications/Replika.app"
 ```
 
-To start Replika when you log in, add the installed app in **System Settings → General → Login Items & Extensions → Open at Login**, or run:
+Use **Settings → General → Start at login** in Replika to turn automatic startup on or off. You can also register the installed app from Terminal:
 
 ```sh
 "$HOME/Applications/Replika.app/Contents/MacOS/Replika" --enable-login-item

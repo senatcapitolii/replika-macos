@@ -57,7 +57,11 @@
   "selectAll": "Összes kijelölése",
   "input": "Bevitel",
   "fontSize": "Betűméret",
-  "autoInsert": "Automatikus beszúrás az Enter után",
+  "autoInsert": "Javítások automatikus alkalmazása",
   "accessibilityNeeded": "Engedélyezze a kisegítő lehetőségeket a szöveg beszúrásához vagy cseréjéhez más appokban.",
-  "grantAccess": "Kisegítő lehetőségek engedélyezése"
+  "grantAccess": "Kisegítő lehetőségek engedélyezése",
+  "general": "Általános",
+  "startAtLogin": "Indítás bejelentkezéskor",
+  "loginApproval": "Engedélyezés a Bejelentkezési elemeknél",
+  "loginError": "A bejelentkezéskori indítás nem módosítható."
 }

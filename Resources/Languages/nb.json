@@ -57,7 +57,11 @@
   "selectAll": "Marker alt",
   "input": "Inndata",
   "fontSize": "Skriftstørrelse",
-  "autoInsert": "Sett inn automatisk etter returtasten",
+  "autoInsert": "Bruk rettelser automatisk",
   "accessibilityNeeded": "Tillat Tilgjengelighet for å sette inn eller erstatte tekst i andre apper.",
-  "grantAccess": "Tillat Tilgjengelighet"
+  "grantAccess": "Tillat Tilgjengelighet",
+  "general": "Generelt",
+  "startAtLogin": "Start ved innlogging",
+  "loginApproval": "Godkjenn i Påloggingsobjekter",
+  "loginError": "Kunne ikke endre start ved innlogging."
 }

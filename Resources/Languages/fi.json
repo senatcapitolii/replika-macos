@@ -57,7 +57,11 @@
   "selectAll": "Valitse kaikki",
   "input": "Syöte",
   "fontSize": "Fonttikoko",
-  "autoInsert": "Lisää automaattisesti Enterin jälkeen",
+  "autoInsert": "Ota korjaukset käyttöön automaattisesti",
   "accessibilityNeeded": "Salli käyttöapu, jotta tekstiä voi lisätä tai korvata muissa apeissa.",
-  "grantAccess": "Salli käyttöapu"
+  "grantAccess": "Salli käyttöapu",
+  "general": "Yleiset",
+  "startAtLogin": "Avaa kirjauduttaessa",
+  "loginApproval": "Hyväksy kirjautumiskohteissa",
+  "loginError": "Automaattista käynnistystä ei voitu muuttaa."
 }

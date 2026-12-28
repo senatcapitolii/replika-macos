@@ -57,7 +57,11 @@
   "selectAll": "Elektu ĉion",
   "input": "Enigo",
   "fontSize": "Tipara grando",
-  "autoInsert": "Aŭtomate enmetu post Enigo",
+  "autoInsert": "Apliku korektojn aŭtomate",
   "accessibilityNeeded": "Permesu alireblecon por enmeti aŭ anstataŭigi tekston en aliaj aplikaĵoj.",
-  "grantAccess": "Permesu alireblecon"
+  "grantAccess": "Permesu alireblecon",
+  "general": "Ĝenerala",
+  "startAtLogin": "Startu ĉe ensaluto",
+  "loginApproval": "Aprobu en la ensalutiloj",
+  "loginError": "Ne eblis ŝanĝi aŭtomatan starton."
 }

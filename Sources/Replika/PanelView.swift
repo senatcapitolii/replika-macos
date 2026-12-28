@@ -322,6 +322,7 @@ struct PanelView: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             switch store.settingsSection {
+            case .general: generalSettings
             case .language: languageSettings
             case .input: inputSettings
             case .prompts: promptSettings
@@ -329,6 +330,31 @@ struct PanelView: View {
             }
         }
         .padding(16)
+    }
+
+    private var generalSettings: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle(t(.startAtLogin), isOn: Binding(
+                get: { store.startAtLogin },
+                set: store.setStartAtLogin
+            ))
+            .toggleStyle(.checkbox)
+            if store.loginNeedsApproval {
+                Button(t(.loginApproval), action: LoginItem.openSettings)
+                    .font(.system(size: 12))
+            }
+            if store.loginChangeFailed {
+                Text(t(.loginError))
+                    .font(.system(size: 12))
+                    .foregroundStyle(.red)
+            }
+            Spacer()
+            Label(store.hotKeyAvailable ? "⌃⌥⌘Space" : "⌃⌥⌘Space ✕", systemImage: "keyboard")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear(perform: store.refreshLoginItem)
     }
 
     private var inputSettings: some View {
@@ -387,9 +413,6 @@ struct PanelView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Label(store.hotKeyAvailable ? "⌃⌥⌘Space" : "⌃⌥⌘Space ✕", systemImage: "keyboard")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
         }
         .pickerStyle(.menu)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

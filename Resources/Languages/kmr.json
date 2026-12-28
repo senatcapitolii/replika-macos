@@ -57,7 +57,11 @@
   "selectAll": "Hemûyan hilbijêre",
   "input": "Têketin",
   "fontSize": "Mezinahiya tîpan",
-  "autoInsert": "Piştî Enterê bixweber têxe",
+  "autoInsert": "Rastkirinan xweber bi kar bîne",
   "accessibilityNeeded": "Destûra gihîştinê bide da ku nivîs di sepanên din de bê danîn an guhartin.",
-  "grantAccess": "Destûra gihîştinê bide"
+  "grantAccess": "Destûra gihîştinê bide",
+  "general": "Giştî",
+  "startAtLogin": "Dema têketinê dest pê bike",
+  "loginApproval": "Di hêmanên têketinê de erê bike",
+  "loginError": "Destpêka xweber nehat guherandin."
 }

@@ -57,7 +57,11 @@
   "selectAll": "Select All",
   "input": "Input",
   "fontSize": "Font size",
-  "autoInsert": "Insert automatically after Return",
+  "autoInsert": "Apply corrections automatically",
   "accessibilityNeeded": "Allow Accessibility to insert or replace text in other apps.",
-  "grantAccess": "Allow Accessibility"
+  "grantAccess": "Allow Accessibility",
+  "general": "General",
+  "startAtLogin": "Start at login",
+  "loginApproval": "Approve in Login Items",
+  "loginError": "Could not change the login item."
 }

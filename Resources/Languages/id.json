@@ -57,7 +57,11 @@
   "selectAll": "Pilih semua",
   "input": "Masukan",
   "fontSize": "Ukuran font",
-  "autoInsert": "Sisipkan otomatis setelah Enter",
+  "autoInsert": "Terapkan perbaikan secara otomatis",
   "accessibilityNeeded": "Izinkan Aksesibilitas untuk menyisipkan atau mengganti teks di aplikasi lain.",
-  "grantAccess": "Izinkan Aksesibilitas"
+  "grantAccess": "Izinkan Aksesibilitas",
+  "general": "Umum",
+  "startAtLogin": "Mulai saat masuk",
+  "loginApproval": "Setujui di Item Masuk",
+  "loginError": "Tidak dapat mengubah pengaturan mulai saat masuk."
 }

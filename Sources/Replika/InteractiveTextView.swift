@@ -1,16 +1,22 @@
 import AppKit
-import SwiftUI
 
 class InteractiveTextView: NSTextView {
-    var replacementTitle = ""
+    private struct FallingLetter {
+        let visual: ReviewVisuals.LetterFall
+        let started: TimeInterval
+        let hiddenRange: NSRange
+    }
+
     var reduceMotion = false
     private var reviewEnabled = false
     private var spelling: [EditorAnnotation] = []
     private var improvements: [EditorAnnotation] = []
     private var spellingTask: Task<Void, Never>?
-    private var shimmerTask: Task<Void, Never>?
-    private var shimmerStart: TimeInterval?
-    private let proposal = NSPopover()
+    private var tracking: NSTrackingArea?
+    private var hovered: EditorAnnotation?
+    private let preview = ReviewHoverPreview()
+    private var fall: FallingLetter?
+    private var fallTask: Task<Void, Never>?
 
     func updateReview(enabled: Bool, improvements: [EditorAnnotation]) {
         if reviewEnabled != enabled {
@@ -21,29 +27,75 @@ class InteractiveTextView: NSTextView {
             } else {
                 spellingTask?.cancel()
                 spelling = []
-                proposal.close()
+                finishFall()
             }
+            updateTrackingAreas()
             needsDisplay = true
         }
         let available = enabled ? improvements : []
         if self.improvements != available {
-            proposal.close()
             self.improvements = available
-            animateImprovements()
+            updateHover(nil)
+            needsDisplay = true
         }
     }
 
     func reviewTextChanged() {
-        proposal.close()
+        updateHover(nil)
         spelling = []
         improvements = []
-        animateImprovements()
+        finishFall()
         checkSpelling()
     }
 
     override func didChangeText() {
         reviewTextChanged()
         super.didChangeText()
+    }
+
+    override func updateTrackingAreas() {
+        if let tracking { removeTrackingArea(tracking) }
+        tracking = nil
+        super.updateTrackingAreas()
+        if reviewEnabled {
+            let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
+                                      owner: self, userInfo: nil)
+            addTrackingArea(area)
+            tracking = area
+        }
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { updateHover(nil) }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        inspectHover(event)
+        super.mouseEntered(with: event)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        inspectHover(event)
+        super.mouseMoved(with: event)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        updateHover(nil)
+        super.mouseExited(with: event)
+    }
+
+    private func inspectHover(_ event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        let visible = reviewEnabled && isEditable && !hasMarkedText() && window?.isVisible == true
+        updateHover(visible ? style(at: point) : nil)
+    }
+
+    private func updateHover(_ annotation: EditorAnnotation?) {
+        guard hovered != annotation else { return }
+        hovered = annotation
+        preview.update(annotation, at: NSEvent.mouseLocation)
+        needsDisplay = true
     }
 
     private func checkSpelling() {
@@ -54,42 +106,48 @@ class InteractiveTextView: NSTextView {
             try? await Task.sleep(for: .milliseconds(280))
             guard !Task.isCancelled, let self, string == draft, !hasMarkedText() else { return }
             spelling = LiveReview.spelling(in: draft, tag: spellCheckerDocumentTag)
-            needsDisplay = true
+            recolorText()
         }
     }
 
-    private func animateImprovements() {
-        shimmerTask?.cancel()
-        shimmerStart = nil
-        needsDisplay = true
-        guard !improvements.isEmpty, !reduceMotion else { return }
-        shimmerStart = ProcessInfo.processInfo.systemUptime
-        shimmerTask = Task { [weak self] in
-            for _ in 0..<30 {
-                try? await Task.sleep(for: .milliseconds(33))
-                guard !Task.isCancelled, let self else { return }
-                needsDisplay = true
+    private func recolorText() {
+        guard let layoutManager else { return }
+        let length = string.utf16.count
+        if length > 0 {
+            layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: NSRange(location: 0, length: length))
+            for annotation in spelling where annotation.spelling?.removed.isEmpty == false &&
+                                            NSMaxRange(annotation.changedRange) <= length {
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: NSColor.systemRed,
+                                                    forCharacterRange: annotation.changedRange)
             }
-            self?.shimmerStart = nil
-            self?.needsDisplay = true
+            if let fall, fall.hiddenRange.length > 0, NSMaxRange(fall.hiddenRange) <= length {
+                layoutManager.addTemporaryAttribute(.foregroundColor, value: NSColor.clear, forCharacterRange: fall.hiddenRange)
+            }
         }
+        needsDisplay = true
     }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard reviewEnabled else { return }
         for annotation in improvements {
-            drawShimmer(over: rectangles(for: annotation.changedRange), dirtyRect: dirtyRect)
+            for rect in rectangles(for: annotation.changedRange) where rect.insetBy(dx: 0, dy: -4).intersects(dirtyRect) {
+                ReviewVisuals.wave(from: rect.minX, to: rect.maxX, y: rect.maxY - 1, active: hovered == annotation)
+            }
         }
         for annotation in spelling {
-            guard let preview = annotation.spellingPreview else { continue }
-            for (index, rect) in rectangles(for: annotation.changedRange).enumerated() where rect.intersects(dirtyRect) {
-                NSColor.systemRed.withAlphaComponent(0.18).setFill()
-                NSBezierPath(roundedRect: rect, xRadius: 2, yRadius: 2).fill()
-                NSColor.systemRed.setFill()
-                NSRect(x: rect.minX, y: rect.maxY - 2, width: rect.width, height: 1.5).fill()
-                if index == 0 { drawSpellingPreview(preview, over: rect) }
-            }
+            guard let label = annotation.spellingPreview,
+                  let anchor = rectangles(for: annotation.changedRange).first else { continue }
+            let frame = previewFrame(label, over: anchor)
+            guard frame.intersects(dirtyRect) else { continue }
+            NSColor.controlBackgroundColor.withAlphaComponent(0.95).setFill()
+            NSBezierPath(roundedRect: frame, xRadius: 2, yRadius: 2).fill()
+            ReviewVisuals.glyph(String(label.prefix(12)), center: center(of: frame),
+                                font: previewFont, color: .systemGreen)
+        }
+        if let fall {
+            let progress = (ProcessInfo.processInfo.systemUptime - fall.started) / ReviewVisuals.duration
+            fall.visual.draw(progress: progress, flipped: true)
         }
     }
 
@@ -97,22 +155,30 @@ class InteractiveTextView: NSTextView {
         let point = convert(event.locationInWindow, from: nil)
         if reviewEnabled, isEditable, !hasMarkedText() {
             for annotation in spelling {
-                let rects = rectangles(for: annotation.changedRange)
-                let overMark = rects.contains { $0.contains(point) }
-                let overPreview = rects.first.map { previewFrame(annotation.spellingPreview ?? "", over: $0).contains(point) } ?? false
-                if overMark || overPreview {
-                    apply(annotation)
-                    return
-                }
+                guard let label = annotation.spellingPreview,
+                      let rect = rectangles(for: annotation.changedRange).first,
+                      previewFrame(label, over: rect).insetBy(dx: -2, dy: -1).contains(point) else { continue }
+                apply(annotation, letterAt: rect)
+                return
             }
-            for annotation in improvements {
-                if let anchor = rectangles(for: annotation.changedRange).first(where: { $0.contains(point) }) {
-                    show(annotation, at: anchor)
-                    return
+            if let annotation = style(at: point) {
+                if annotation.applies(onClickCount: event.clickCount) {
+                    apply(annotation)
+                } else {
+                    updateHover(annotation)
                 }
+                return
             }
         }
         super.mouseDown(with: event)
+    }
+
+    private func style(at point: NSPoint) -> EditorAnnotation? {
+        improvements.first { annotation in
+            rectangles(for: annotation.changedRange).contains { rect in
+                NSRect(x: rect.minX - 3, y: rect.maxY - 9, width: rect.width + 6, height: 15).contains(point)
+            }
+        }
     }
 
     private func rectangles(for range: NSRange) -> [NSRect] {
@@ -122,84 +188,61 @@ class InteractiveTextView: NSTextView {
         layoutManager.ensureLayout(forGlyphRange: glyphs)
         var result: [NSRect] = []
         layoutManager.enumerateEnclosingRects(
-            forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
-            in: textContainer
+            forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: textContainer
         ) { rect, _ in
             result.append(rect.offsetBy(dx: origin.x, dy: origin.y))
         }
         return result
     }
 
-    private func spellingLabel(_ preview: String) -> NSAttributedString {
-        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        return NSAttributedString(string: String(preview.prefix(16)), attributes: [
-            .foregroundColor: dark ? NSColor(srgbRed: 0.51, green: 0.94, blue: 0.65, alpha: 1)
-                : NSColor(srgbRed: 0.02, green: 0.39, blue: 0.19, alpha: 1),
-            .font: NSFont.systemFont(ofSize: max(8, min(9, (font?.pointSize ?? 14) * 0.62)), weight: .semibold)
-        ])
+    private var previewFont: NSFont {
+        .systemFont(ofSize: max(8, min(9, (font?.pointSize ?? 14) * 0.62)), weight: .semibold)
     }
 
-    private func previewFrame(_ preview: String, over rect: NSRect) -> NSRect {
-        let size = spellingLabel(preview).size()
+    private func previewFrame(_ label: String, over rect: NSRect) -> NSRect {
+        let size = (String(label.prefix(12)) as NSString).size(withAttributes: [.font: previewFont])
         let width = ceil(size.width) + 4
         let x = min(max(0, rect.midX - width / 2), max(0, bounds.width - width))
         return NSRect(x: x, y: max(0, rect.minY - ceil(size.height) + 2), width: width, height: ceil(size.height))
     }
 
-    private func drawSpellingPreview(_ preview: String, over rect: NSRect) {
-        let frame = previewFrame(preview, over: rect)
-        NSColor.controlBackgroundColor.withAlphaComponent(0.96).setFill()
-        NSBezierPath(roundedRect: frame, xRadius: 2, yRadius: 2).fill()
-        spellingLabel(preview).draw(at: NSPoint(x: frame.minX + 2, y: frame.minY))
-    }
-
-    private func drawShimmer(over rects: [NSRect], dirtyRect: NSRect) {
-        let totalWidth = rects.reduce(0) { $0 + $1.width }
-        let phase = shimmerStart.map { (ProcessInfo.processInfo.systemUptime - $0) / 0.95 }
-        let gradient = NSGradient(colors: [.clear, NSColor.systemYellow.withAlphaComponent(0.55), .clear])
-        let rightToLeft = baseWritingDirection == .rightToLeft
-        var offset: CGFloat = 0
-        for rect in rects {
-            defer { offset += rect.width }
-            guard rect.intersects(dirtyRect) else { continue }
-            let path = NSBezierPath(roundedRect: rect.insetBy(dx: 0, dy: 1), xRadius: 2, yRadius: 2)
-            NSColor.systemYellow.withAlphaComponent(0.22).setFill()
-            path.fill()
-            if let phase, phase <= 1 {
-                let travel = (totalWidth + 48) * phase - 24 - offset
-                let center = rightToLeft ? rect.maxX - travel : rect.minX + travel
-                NSGraphicsContext.saveGraphicsState()
-                path.addClip()
-                gradient?.draw(from: NSPoint(x: center - 24, y: rect.midY),
-                               to: NSPoint(x: center + 24, y: rect.midY), options: [])
-                NSGraphicsContext.restoreGraphicsState()
-            }
-        }
-    }
-
-    private func show(_ annotation: EditorAnnotation, at anchor: NSRect) {
-        let content = VStack(alignment: .leading, spacing: 8) {
-            ScrollView {
-                Text(annotation.replacement)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxHeight: 96)
-            Button(replacementTitle) { [weak self] in self?.apply(annotation) }
-        }
-        .padding(12)
-        .frame(width: 280)
-        proposal.behavior = .transient
-        proposal.contentViewController = NSHostingController(rootView: content)
-        proposal.show(relativeTo: anchor, of: self, preferredEdge: .maxY)
-    }
-
-    private func apply(_ annotation: EditorAnnotation) {
-        proposal.close()
+    private func apply(_ annotation: EditorAnnotation, letterAt rect: NSRect? = nil) {
+        updateHover(nil)
         let source = string as NSString
         guard isEditable, !hasMarkedText(), NSMaxRange(annotation.range) <= source.length,
               source.substring(with: annotation.range) == annotation.original else { return }
         window?.makeFirstResponder(self)
         insertText(annotation.replacement, replacementRange: annotation.range)
+        if let rect, let edit = annotation.spelling, edit.isSingleLetterEdit, !reduceMotion {
+            let replaced = NSRange(location: annotation.range.location, length: annotation.replacement.utf16.count)
+            let revised = string as NSString
+            guard NSMaxRange(replaced) <= revised.length, revised.substring(with: replaced) == annotation.replacement else { return }
+            let hidden = NSRange(location: annotation.range.location + edit.offset, length: edit.inserted.utf16.count)
+            let landing = rectangles(for: hidden).first ?? rect
+            let visual = ReviewVisuals.LetterFall(outgoing: edit.removed, incoming: edit.inserted,
+                                                  start: center(of: previewFrame(edit.preview, over: rect)),
+                                                  landing: center(of: landing), pointSize: font?.pointSize ?? 14)
+            fall = FallingLetter(visual: visual, started: ProcessInfo.processInfo.systemUptime, hiddenRange: hidden)
+            recolorText()
+            fallTask = Task { [weak self] in
+                while !Task.isCancelled, let self, let fall,
+                      ProcessInfo.processInfo.systemUptime - fall.started < ReviewVisuals.duration {
+                    needsDisplay = true
+                    try? await Task.sleep(for: .milliseconds(16))
+                }
+                if !Task.isCancelled { self?.finishFall() }
+            }
+        }
+    }
+
+    private func finishFall() {
+        fallTask?.cancel()
+        fallTask = nil
+        fall = nil
+        recolorText()
+    }
+
+    private func center(of rect: NSRect) -> NSPoint {
+        NSPoint(x: rect.midX, y: rect.midY)
     }
 }

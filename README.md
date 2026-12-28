@@ -20,9 +20,9 @@ Click outside the panel or switch apps to close it. Right-click the menu bar ico
 
 ## Interactive review
 
-Enable **Interactive review** in **Settings → Input** to review drafts as you type in Replika. Spelling marks use the macOS dictionary. Click a red mark or its small green correction to replace the word. The correction sits above the text without changing line spacing.
+Enable **Interactive review** in **Settings → Input** to review drafts as you type in Replika. Spelling uses the macOS dictionary. Click the small green correction above a red letter to replace it. For a one-letter swap, the green letter moves into the word and the old letter falls away without changing line spacing.
 
-After a pause, Replika asks Codex for phrasing improvements. Yellow highlights show the suggested passages. Click a highlight to preview the wording and apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
+After a pause, Codex suggests improvements to phrasing, punctuation, and capitalization. Yellow waves underline the affected phrases. Hover near a wave to read the replacement and double-click to apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
 
 For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the focused field and apply there. If the app exposes the field but omits character positions, clickable suggestions appear beside the field. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
 

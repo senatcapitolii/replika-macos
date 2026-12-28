@@ -10,7 +10,6 @@ struct MessageEditor: NSViewRepresentable {
     var fontSize: CGFloat = 14
     var liveSpelling = false
     var improvements: [EditorAnnotation] = []
-    var replacementTitle = ""
     var onChange: (String) -> Void = { _ in }
     var onSubmit: (() -> Void)?
 
@@ -67,6 +66,8 @@ struct MessageEditor: NSViewRepresentable {
         editor.isAutomaticDashSubstitutionEnabled = false
         editor.isAutomaticTextReplacementEnabled = false
         editor.isAutomaticSpellingCorrectionEnabled = false
+        editor.isContinuousSpellCheckingEnabled = false
+        editor.isGrammarCheckingEnabled = false
         editor.isHorizontallyResizable = false
         editor.isVerticallyResizable = true
         editor.autoresizingMask = .width
@@ -86,7 +87,6 @@ struct MessageEditor: NSViewRepresentable {
         editor.isSelectable = true
         editor.setAccessibilityLabel(accessibilityName)
         if editor.font?.pointSize != fontSize { editor.font = .systemFont(ofSize: fontSize) }
-        editor.replacementTitle = replacementTitle
         editor.reduceMotion = reduceMotion
         if editor.string != text, !editor.hasMarkedText() {
             editor.string = text

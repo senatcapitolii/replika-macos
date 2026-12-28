@@ -147,7 +147,6 @@ struct PanelView: View {
                         fontSize: CGFloat(store.fontSize),
                         liveSpelling: store.reviewsSpelling,
                         improvements: liveResult?.request == store.reviewRequest ? liveResult?.annotations ?? [] : [],
-                        replacementTitle: t(.edit),
                         onChange: store.draftChanged,
                         onSubmit: submitWithReturn
                     )

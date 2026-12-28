@@ -232,6 +232,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.hasShadow = true
         window.hidesOnDeactivate = false
         window.becomesKeyOnlyIfNeeded = false
+        window.acceptsMouseMovedEvents = true
         window.animationBehavior = .utilityWindow
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
         window.isReleasedWhenClosed = false

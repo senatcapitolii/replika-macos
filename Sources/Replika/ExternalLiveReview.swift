@@ -8,6 +8,7 @@ final class ExternalLiveReview {
     private let store: RewriteStore
     private let available: () -> Bool
     private let overlay = ExternalReviewOverlay()
+    private let letterEffect = ReviewLetterEffect()
     private let spellingTag = NSSpellChecker.uniqueSpellDocumentTag()
     private let log = Logger(subsystem: "local.replika.message-editor", category: "LiveReview")
     private var monitor: Task<Void, Never>?
@@ -49,7 +50,7 @@ final class ExternalLiveReview {
         refresh()
     }
 
-    func reset() {
+    func reset(keepingEffect: Bool = false) {
         version &+= 1
         field = nil
         spellTask?.cancel()
@@ -59,6 +60,7 @@ final class ExternalLiveReview {
         spelling = []
         suggestions = []
         overlay.clear()
+        if !keepingEffect { letterEffect.stop() }
         nextLayout = 0
     }
 
@@ -97,7 +99,7 @@ final class ExternalLiveReview {
         }
         let sameEditor = field?.matches(sample) == true
         if !sameEditor || field?.text.utf16.elementsEqual(sample.text.utf16) != true {
-            reset()
+            reset(keepingEffect: sameEditor)
             field = sample
             check(sample, includeSuggestions: sameEditor)
         } else {
@@ -138,19 +140,20 @@ final class ExternalLiveReview {
         let annotations = suggestions + Array(spelling.prefix(10))
         let currentVersion = version
         let geometry = await Task.detached(priority: .utility) {
-            sample.canLocateText ? annotations.map { ($0, sample.rectangles(for: $0.changedRange)) } : nil
+            sample.canLocateText ? annotations.map { annotation in
+                let typeface = annotation.spelling == nil ? nil : sample.typeface(for: annotation.changedRange)
+                return (annotation, sample.rectangles(for: annotation.changedRange), typeface)
+            } : nil
         }.value
         guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
               let top = NSScreen.screens.first?.frame.maxY else { return }
         let marks: [ExternalReviewOverlay.Mark]
         if let geometry {
-            marks = geometry.flatMap { annotation, rects in
-                let total = rects.reduce(0) { $0 + $1.width }
-                var offset: CGFloat = 0
-                return rects.map { rect in
-                    defer { offset += rect.width }
+            marks = geometry.flatMap { annotation, rects, typeface in
+                rects.enumerated().map { index, rect in
                     let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
-                    return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds, offset: offset, totalWidth: total)
+                    return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds,
+                                                      showsLetterHint: index == 0, typeface: typeface)
                 }
             }
         } else {
@@ -161,13 +164,7 @@ final class ExternalLiveReview {
         let visibleMarks = Array(marks.prefix(32))
         overlay.show(visibleMarks) { [weak self] mark in
             guard let self, version == currentVersion, foreground == sample.pid else { return }
-            if mark.annotation.spellingPreview != nil {
-                apply(mark, from: sample, version: currentVersion)
-            } else {
-                overlay.showProposal(for: mark, title: store.language.text(.edit)) { [weak self] in
-                    self?.apply(mark, from: sample, version: currentVersion)
-                }
-            }
+            apply(mark, from: sample, version: currentVersion)
         }
     }
 
@@ -181,6 +178,9 @@ final class ExternalLiveReview {
             guard version == snapshot, foreground == sample.pid else { return }
             if await sample.apply(mark.annotation) {
                 log.info("Applied an interactive correction to its source field")
+                if version == snapshot, foreground == sample.pid, let spelling = mark.annotation.spelling {
+                    letterEffect.play(spelling, at: mark.animationBounds, typeface: mark.typeface)
+                }
             }
             nextLayout = 0
         }

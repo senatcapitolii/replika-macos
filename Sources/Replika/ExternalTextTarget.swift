@@ -89,6 +89,19 @@ struct ExternalTextTarget {
             return rects
         }
 
+        nonisolated func typeface(for range: NSRange) -> ReviewVisuals.Typeface? {
+            guard range.length > 0, valid(range, in: text) else { return nil }
+            var positions = CFRange(location: range.location, length: range.length)
+            guard let request = AXValueCreate(.cfRange, &positions),
+                  let attributed = parameterized(element, kAXAttributedStringForRangeParameterizedAttribute, request) as? NSAttributedString,
+                  attributed.length > 0,
+                  let dictionary = attributed.attribute(NSAttributedString.Key("AXFont"), at: 0, effectiveRange: nil) as? [String: Any],
+                  let name = dictionary["AXFontName"] as? String,
+                  let size = dictionary["AXFontSize"] as? NSNumber,
+                  (7...60).contains(size.doubleValue) else { return nil }
+            return ReviewVisuals.Typeface(name: name, pointSize: CGFloat(size.doubleValue))
+        }
+
         nonisolated var canLocateText: Bool {
             let offset = visible?.location ?? 0
             let source = text as NSString

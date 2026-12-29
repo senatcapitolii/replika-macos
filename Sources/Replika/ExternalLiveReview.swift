@@ -140,20 +140,17 @@ final class ExternalLiveReview {
         let annotations = suggestions + Array(spelling.prefix(10))
         let currentVersion = version
         let geometry = await Task.detached(priority: .utility) {
-            sample.canLocateText ? annotations.map { annotation in
-                let typeface = annotation.spelling == nil ? nil : sample.typeface(for: annotation.changedRange)
-                return (annotation, sample.rectangles(for: annotation.changedRange), typeface)
-            } : nil
+            sample.geometry(for: annotations)
         }.value
         guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
               let top = NSScreen.screens.first?.frame.maxY else { return }
         let marks: [ExternalReviewOverlay.Mark]
         if let geometry {
-            marks = geometry.flatMap { annotation, rects, typeface in
-                rects.enumerated().map { index, rect in
+            marks = geometry.flatMap { result in
+                result.rectangles.enumerated().map { index, rect in
                     let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
-                    return ExternalReviewOverlay.Mark(annotation: annotation, bounds: bounds,
-                                                      showsLetterHint: index == 0, typeface: typeface)
+                    return ExternalReviewOverlay.Mark(annotation: result.annotation, bounds: bounds,
+                                                      showsLetterHint: index == 0, typeface: result.typeface)
                 }
             }
         } else {
@@ -181,6 +178,8 @@ final class ExternalLiveReview {
                 if version == snapshot, foreground == sample.pid, let spelling = mark.annotation.spelling {
                     letterEffect.play(spelling, at: mark.bounds, typeface: mark.typeface)
                 }
+            } else {
+                log.info("The source field did not accept the interactive correction")
             }
             nextLayout = 0
         }

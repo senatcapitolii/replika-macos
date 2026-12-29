@@ -37,6 +37,12 @@ struct ExternalTextTarget {
         let frame: CGRect
         private let visible: NSRange?
 
+        struct AnnotationGeometry: Sendable {
+            let annotation: EditorAnnotation
+            let rectangles: [CGRect]
+            let typeface: ReviewVisuals.Typeface?
+        }
+
         nonisolated func matches(_ other: ReviewField) -> Bool {
             pid == other.pid && CFEqual(element, other.element)
         }
@@ -75,31 +81,104 @@ struct ExternalTextTarget {
                                visible: visible?.length == 0 ? nil : visible)
         }
 
-        nonisolated func rectangles(for range: NSRange) -> [CGRect] {
-            let span = visible.map { NSIntersectionRange(range, $0) } ?? range
-            guard span.length > 0, valid(span, in: text) else { return [] }
+        nonisolated func geometry(for annotations: [EditorAnnotation]) -> [AnnotationGeometry]? {
+            let source = text as NSString
+            let direct = annotations.map { annotation -> AnnotationGeometry in
+                let range = visible.map { NSIntersectionRange(annotation.changedRange, $0) } ?? annotation.changedRange
+                let rects = rectangles(for: range, in: element, source: source)
+                let font = annotation.spelling == nil || rects.isEmpty ? nil : typeface(for: range, in: element)
+                return AnnotationGeometry(annotation: annotation, rectangles: rects, typeface: font)
+            }
+            guard direct.contains(where: { $0.rectangles.isEmpty }) else { return direct }
+
+            // Rich web editors can expose bounds on their text descendants only.
+            let fragments = textFragments()
+            let resolved = direct.map { geometry -> AnnotationGeometry in
+                let annotation = geometry.annotation
+                guard geometry.rectangles.isEmpty else { return geometry }
+                let span = visible.map { NSIntersectionRange(annotation.changedRange, $0) } ?? annotation.changedRange
+                var rects: [CGRect] = []
+                var font: ReviewVisuals.Typeface?
+                for (node, text, range) in fragments {
+                    let overlap = NSIntersectionRange(span, range)
+                    guard overlap.length > 0 else { continue }
+                    let local = NSRange(location: overlap.location - range.location, length: overlap.length)
+                    let bounds = rectangles(for: local, in: node, source: text as NSString)
+                    rects.append(contentsOf: bounds)
+                    if annotation.spelling != nil, font == nil, !bounds.isEmpty {
+                        font = typeface(for: local, in: node)
+                    }
+                }
+                return AnnotationGeometry(annotation: annotation, rectangles: rects, typeface: font)
+            }
+            return resolved.contains(where: { !$0.rectangles.isEmpty }) || canLocateText ? resolved : nil
+        }
+
+        private nonisolated func textFragments() -> [(AXUIElement, String, NSRange)] {
+            var nodes: [AXUIElement] = []
+            var parts: [String] = []
+            var stack = [element]
+            var remaining = 32
+            while let node = stack.popLast() {
+                guard remaining > 0 else { return [] }
+                remaining -= 1
+                AXUIElementSetMessagingTimeout(node, 0.07)
+                if attribute(node, kAXRoleAttribute) as? String == kAXStaticTextRole {
+                    if let value = textValue(in: node), !value.isEmpty {
+                        nodes.append(node)
+                        parts.append(value)
+                    }
+                    continue
+                }
+                var children: CFArray?
+                if AXUIElementCopyAttributeValues(node, kAXChildrenAttribute as CFString, 0, remaining + 1, &children)
+                    == .success, let elements = children as? [AXUIElement] {
+                    stack.append(contentsOf: elements.reversed())
+                }
+            }
+            guard let ranges = Self.fragmentRanges(parts, in: text) else { return [] }
+            return zip(zip(nodes, parts), ranges).map { ($0.0.0, $0.0.1, $0.1) }
+        }
+
+        nonisolated static func fragmentRanges(_ parts: [String], in text: String) -> [NSRange]? {
+            guard !parts.isEmpty else { return nil }
+            let source = text as NSString
+            var offset = 0
+            var matches: [NSRange] = []
+            for part in parts {
+                let remainder = NSRange(location: offset, length: source.length - offset)
+                let match = source.range(of: part, options: .literal, range: remainder)
+                guard match.location != NSNotFound,
+                      source.substring(with: NSRange(location: offset, length: match.location - offset))
+                        .allSatisfy(\.isWhitespace) else { return nil }
+                matches.append(match)
+                offset = NSMaxRange(match)
+            }
+            return source.substring(from: offset).allSatisfy(\.isWhitespace) ? matches : nil
+        }
+
+        private nonisolated func rectangles(for span: NSRange, in node: AXUIElement, source: NSString) -> [CGRect] {
+            guard span.length > 0, NSMaxRange(span) <= source.length else { return [] }
             var cursor = span.location
             var rects: [CGRect] = []
             let end = NSMaxRange(span)
-            let source = text as NSString
             while cursor < end, rects.count < 6 {
-                let lineIndex = parameterized(element, kAXLineForIndexParameterizedAttribute, NSNumber(value: cursor))
+                let lineIndex = parameterized(node, kAXLineForIndexParameterizedAttribute, NSNumber(value: cursor))
                 let lineRange = lineIndex.flatMap { index in
-                    Self.range(from: parameterized(element, kAXRangeForLineParameterizedAttribute, index))
+                    Self.range(from: parameterized(node, kAXRangeForLineParameterizedAttribute, index))
                 } ?? source.lineRange(for: NSRange(location: cursor, length: 0))
                 let next = min(end, NSMaxRange(lineRange))
                 guard next > cursor else { break }
-                appendBounds(from: cursor, to: next, in: source, depth: 0, to: &rects)
+                appendBounds(from: cursor, to: next, in: node, source: source, depth: 0, to: &rects)
                 cursor = next
             }
             return rects
         }
 
-        nonisolated func typeface(for range: NSRange) -> ReviewVisuals.Typeface? {
-            guard range.length > 0, valid(range, in: text) else { return nil }
+        private nonisolated func typeface(for range: NSRange, in node: AXUIElement) -> ReviewVisuals.Typeface? {
             var positions = CFRange(location: range.location, length: range.length)
             guard let request = AXValueCreate(.cfRange, &positions),
-                  let attributed = parameterized(element, kAXAttributedStringForRangeParameterizedAttribute, request) as? NSAttributedString,
+                  let attributed = parameterized(node, kAXAttributedStringForRangeParameterizedAttribute, request) as? NSAttributedString,
                   attributed.length > 0,
                   let dictionary = attributed.attribute(NSAttributedString.Key("AXFont"), at: 0, effectiveRange: nil) as? [String: Any],
                   let name = dictionary["AXFontName"] as? String,
@@ -108,32 +187,35 @@ struct ExternalTextTarget {
             return ReviewVisuals.Typeface(name: name, pointSize: CGFloat(size.doubleValue))
         }
 
-        nonisolated var canLocateText: Bool {
+        private nonisolated var canLocateText: Bool {
             let offset = visible?.location ?? 0
             let source = text as NSString
             guard offset < source.length else { return false }
             let end = visible.map { min(source.length, NSMaxRange($0)) } ?? source.length
             let probes = [offset, min(offset + 8, end - 1), end - 1]
             return probes.contains { index in
-                index >= offset && !rectangles(for: source.rangeOfComposedCharacterSequence(at: index)).isEmpty
+                index >= offset && !rectangles(for: source.rangeOfComposedCharacterSequence(at: index),
+                                               in: element, source: source).isEmpty
             }
         }
 
-        nonisolated private func appendBounds(from start: Int, to end: Int, in source: NSString,
+        nonisolated private func appendBounds(from start: Int, to end: Int, in node: AXUIElement, source: NSString,
                                              depth: Int, to rects: inout [CGRect]) {
             let range = NSRange(location: start, length: end - start)
-            guard rects.count < 6, let bounds = rawTextBounds(in: element, range: range) else { return }
-            if range.length > 1,
-               let glyph = rawTextBounds(in: element, range: source.rangeOfComposedCharacterSequence(at: start)),
+            guard rects.count < 6, let bounds = rawTextBounds(in: node, range: range) else { return }
+            let first = source.rangeOfComposedCharacterSequence(at: start)
+            if range.length > first.length,
+               let glyph = rawTextBounds(in: node, range: first),
                bounds.height > glyph.height * 1.55, depth < 7 {
                 let middle = source.rangeOfComposedCharacterSequence(at: start + range.length / 2).location
                 guard middle > start, middle < end else { return }
-                appendBounds(from: start, to: middle, in: source, depth: depth + 1, to: &rects)
-                appendBounds(from: middle, to: end, in: source, depth: depth + 1, to: &rects)
+                appendBounds(from: start, to: middle, in: node, source: source, depth: depth + 1, to: &rects)
+                appendBounds(from: middle, to: end, in: node, source: source, depth: depth + 1, to: &rects)
                 return
             }
             let clipped = bounds.intersection(frame)
-            if range.length == 1, clipped.width > clipped.height * 3 { return }
+            if range.length <= first.length, clipped.width > clipped.height * 3 { return }
+            if range.length < source.length, clipped.width >= frame.width - 1, clipped.height >= frame.height - 1 { return }
             if !clipped.isNull, clipped.width >= 1, (5...55).contains(clipped.height) {
                 if let last = rects.last, abs(last.midY - clipped.midY) <= 2,
                    last.insetBy(dx: -2, dy: 0).intersects(clipped) {
@@ -167,21 +249,35 @@ struct ExternalTextTarget {
 
         @MainActor
         func apply(_ annotation: EditorAnnotation) async -> Bool {
-            guard !IsSecureEventInputEnabled(), let editor = focusedEditor(), editor.pid == pid,
+            guard !IsSecureEventInputEnabled(), let editor = focusedEditor(allowsCopyOnlyEditor: false), editor.pid == pid,
                   CFEqual(editor.element, element), let original = editor.value, original.utf16.elementsEqual(text.utf16),
                   valid(annotation.range, in: original), let oldRange = editor.range,
                   (original as NSString).substring(with: annotation.range) == annotation.original else { return false }
             let expected = (original as NSString).replacingCharacters(in: annotation.range, with: annotation.replacement)
             guard Self.select(annotation.range, on: element) else { return false }
-            let target = Editor(pid: pid, element: element, range: annotation.range, value: original)
+            let target = Editor(pid: pid, element: element, range: annotation.range, value: original,
+                                allowsCopyOnlyEditor: false)
             defer {
                 if target.isCurrent() { _ = Self.select(oldRange, on: element) }
             }
+            // Web views acknowledge the selection before their editor reports it.
+            for _ in 0..<6 {
+                if target.isCurrent() { break }
+                guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+                      textValue(in: element)?.utf16.elementsEqual(original.utf16) == true,
+                      selectionRange(in: element) == oldRange else { return false }
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            guard !Task.isCancelled, target.isCurrent() else { return false }
+            if let selected = attribute(element, kAXSelectedTextAttribute) as? String,
+               !selected.utf16.elementsEqual(annotation.original.utf16) { return false }
             if isSettable(element, kAXSelectedTextAttribute) {
                 let status = AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString,
                                                           annotation.replacement as CFString)
-                if status == .success { return await target.valueChanges(to: expected) }
                 if status == .cannotComplete { return false }
+                if status == .success {
+                    return await target.valueChanges(to: expected)
+                }
             }
             guard target.isCurrent() else { return false }
             let clipboard = NSPasteboard.general
@@ -295,6 +391,7 @@ struct ExternalTextTarget {
         let element: AXUIElement
         let range: NSRange?
         let value: String?
+        var allowsCopyOnlyEditor = true
 
         var canReplace: Bool {
             isSettable(element, kAXSelectedTextAttribute) || isSettable(element, kAXValueAttribute)
@@ -318,7 +415,8 @@ struct ExternalTextTarget {
 
         func isCurrent() -> Bool {
             guard isTrusted, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-                  let focused = focusedElement(in: pid), CFEqual(focused, element),
+                  let focused = focusedElement(in: pid, allowsCopyOnlyEditor: allowsCopyOnlyEditor),
+                  CFEqual(focused, element),
                   !isSecure(element), !hasMultipleRanges(element), selectionRange(in: element) == range else { return false }
             return textValue(in: element) == value
         }
@@ -439,11 +537,13 @@ struct ExternalTextTarget {
         }
     }
 
-    private static func focusedEditor() -> Editor? {
+    private static func focusedEditor(allowsCopyOnlyEditor: Bool = true) -> Editor? {
         guard isTrusted, let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
               pid != ProcessInfo.processInfo.processIdentifier,
-              let element = focusedElement(in: pid), !hasMultipleRanges(element) else { return nil }
-        return Editor(pid: pid, element: element, range: selectionRange(in: element), value: textValue(in: element))
+              let element = focusedElement(in: pid, allowsCopyOnlyEditor: allowsCopyOnlyEditor),
+              !hasMultipleRanges(element) else { return nil }
+        return Editor(pid: pid, element: element, range: selectionRange(in: element), value: textValue(in: element),
+                      allowsCopyOnlyEditor: allowsCopyOnlyEditor)
     }
 
     private nonisolated static func focusedElement(in pid: pid_t, timeout: Float = 0.25,

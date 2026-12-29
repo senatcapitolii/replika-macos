@@ -64,10 +64,13 @@ final class ExternalReviewOverlay {
             needsDisplay = true
         }
 
-        override func mouseDown(with event: NSEvent) {}
+        override func mouseDown(with event: NSEvent) {
+            if mark.annotation.spelling != nil { action() }
+        }
 
         override func mouseUp(with event: NSEvent) {
-            guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+            guard mark.annotation.spelling == nil,
+                  bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
             if mark.annotation.applies(onClickCount: event.clickCount) {
                 action()
             } else {
@@ -86,15 +89,22 @@ final class ExternalReviewOverlay {
                 NSBezierPath(roundedRect: ink, xRadius: 4, yRadius: 4).fill()
                 drawCaption(caption)
             } else if let spelling = mark.annotation.spelling {
+                if let word = mark.spellingWord {
+                    NSColor.controlBackgroundColor.withAlphaComponent(0.97).setFill()
+                    NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+                    word.text.draw(at: NSPoint(x: ink.minX + 3 - word.leadingClip, y: ink.minY + 1))
+                }
                 if let letterHint {
-                    NSColor.controlBackgroundColor.withAlphaComponent(0.95).setFill()
-                    NSBezierPath(roundedRect: letterHint, xRadius: 2, yRadius: 2).fill()
+                    if mark.spellingWord == nil {
+                        NSColor.controlBackgroundColor.withAlphaComponent(0.18).setFill()
+                        NSBezierPath(roundedRect: bounds, xRadius: 3, yRadius: 3).fill()
+                        NSColor.controlBackgroundColor.withAlphaComponent(0.95).setFill()
+                        NSBezierPath(roundedRect: letterHint, xRadius: 2, yRadius: 2).fill()
+                    }
                     ReviewVisuals.glyph(String(spelling.preview.prefix(12)),
                                         center: NSPoint(x: letterHint.midX, y: letterHint.midY),
                                         font: Self.hintFont, color: .systemGreen)
-                } else if let word = mark.spellingWord {
-                    word.text.draw(at: NSPoint(x: 2 - word.leadingClip, y: 1))
-                } else if ink.width > 1, !spelling.removed.isEmpty {
+                } else if ink.width >= 1, !spelling.removed.isEmpty {
                     let font = mark.typeface?.font ?? NSFont.systemFont(ofSize: max(8, min(28, ink.height * 0.72)))
                     ReviewVisuals.glyph(spelling.removed, center: NSPoint(x: ink.midX, y: ink.midY),
                                         font: font, color: .systemRed)
@@ -163,8 +173,7 @@ final class ExternalReviewOverlay {
         let changed = NSRange(location: edit.offset, length: edit.removed.utf16.count)
         guard original.length > 0, NSMaxRange(changed) <= original.length else { return nil }
         let text = NSMutableAttributedString(string: annotation.original, attributes: [
-            .font: font, .foregroundColor: NSColor.labelColor,
-            .strokeColor: NSColor.controlBackgroundColor, .strokeWidth: -14.0
+            .font: font, .foregroundColor: NSColor.labelColor
         ])
         if changed.length > 0 {
             text.addAttribute(.foregroundColor, value: NSColor.systemRed, range: changed)
@@ -181,11 +190,11 @@ final class ExternalReviewOverlay {
             let glyphs = layout.glyphRange(forCharacterRange: anchor, actualCharacterRange: nil)
             return layout.boundingRect(forGlyphRange: glyphs, in: line)
         }
-        let width = min(ceil(size.width) + 4, limit.width)
-        let clipped = width - 4
+        let width = min(max(26, ceil(size.width) + 6), limit.width)
+        let clipped = width - 6
         let offset = min(max(0, ink.midX - clipped / 2), max(0, size.width - clipped))
         let frame = CGRect(x: limit.minX, y: limit.minY, width: width, height: ceil(size.height) + 2)
-        let bounds = CGRect(x: frame.minX + 2 + max(0, ink.minX - offset), y: frame.minY + 1,
+        let bounds = CGRect(x: frame.minX + 3 + max(0, ink.minX - offset), y: frame.minY + 1,
                             width: min(ink.width, clipped), height: ceil(size.height))
         let hint = previewBounds(edit.preview, over: bounds, within: limit)
         let word = SpellingWord(text: text, frame: frame, leadingClip: offset, hint: hint)
@@ -200,13 +209,19 @@ final class ExternalReviewOverlay {
         for mark in marks {
             if mark.caption == nil, let label = mark.annotation.spellingPreview {
                 if let word = mark.spellingWord {
-                    place(mark, frame: word.frame, hint: nil, interactive: false, select: select)
-                } else if mark.annotation.spelling?.removed.isEmpty == false {
-                    place(mark, frame: mark.bounds, hint: nil, interactive: false, select: select)
-                }
-                if mark.showsLetterHint {
-                    let hint = mark.spellingWord?.hint ?? previewBounds(label, over: mark.bounds)
-                    place(mark, frame: hint, hint: hint, interactive: true, select: select)
+                    place(mark, frame: word.frame.union(word.hint), hint: word.hint, interactive: true, select: select)
+                } else {
+                    if mark.annotation.spelling?.removed.isEmpty == false {
+                        place(mark, frame: mark.bounds, hint: nil, interactive: false, select: select)
+                    }
+                    if mark.showsLetterHint {
+                        let hint = previewBounds(label, over: mark.bounds)
+                        let surface = NSScreen.screens.first { $0.frame.intersects(hint) }?.visibleFrame
+                        var hit = hint.insetBy(dx: -5, dy: 0)
+                        hit.size.height += 4
+                        place(mark, frame: surface.map { hit.intersection($0) } ?? hit, hint: hint,
+                              interactive: true, select: select)
+                    }
                 }
             } else if mark.caption == nil {
                 let touch = CGRect(x: mark.bounds.minX - 3, y: mark.bounds.minY - 5, width: mark.bounds.width + 6, height: 13)
@@ -226,7 +241,7 @@ final class ExternalReviewOverlay {
     }
 
     private func place(_ mark: Mark, frame: CGRect, hint: CGRect?, interactive: Bool, select: @escaping (Mark) -> Void) {
-        let ink = hint == nil ? mark.bounds.offsetBy(dx: -frame.minX, dy: -frame.minY) : .zero
+        let ink = (mark.spellingWord?.frame ?? mark.bounds).offsetBy(dx: -frame.minX, dy: -frame.minY)
         let localHint = hint?.offsetBy(dx: -frame.minX, dy: -frame.minY)
         let panel = ReviewFloatingPanel(frame: frame, interactive: interactive)
         let view = MarkView(mark: mark, ink: ink, letterHint: localHint, action: { select(mark) }) { [weak self] inside in

@@ -24,7 +24,7 @@ Enable **Interactive review** in **Settings → Input** to review drafts as you 
 
 After a pause, Codex suggests improvements to phrasing, punctuation, and capitalization. Yellow waves underline the affected phrases. Hover near a wave to read the replacement and double-click to apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
 
-For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the focused field and apply there. If the app omits character positions, Replika shows the misspelled word beside the field with the red error and a clickable green correction above it. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
+For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the affected text when its position is available. Otherwise Replika shows a small spelling button beside the field with the red error and its green correction. Click anywhere on the button to apply it. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
 
 ## Language and prompts
 

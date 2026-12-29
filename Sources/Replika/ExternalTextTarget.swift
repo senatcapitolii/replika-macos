@@ -52,7 +52,7 @@ struct ExternalTextTarget {
             let application = AXUIElementCreateApplication(pid)
             AXUIElementSetMessagingTimeout(application, 0.07)
             let manual = "AXManualAccessibility"
-            guard attribute(application, manual) as? Bool == false, isSettable(application, manual) else { return }
+            guard attribute(application, manual) as? Bool != true else { return }
             _ = AXUIElementSetAttributeValue(application, manual as CFString, kCFBooleanTrue)
         }
 
@@ -111,7 +111,80 @@ struct ExternalTextTarget {
                 }
                 return AnnotationGeometry(annotation: annotation, rectangles: rects, typeface: font)
             }
-            return resolved.contains(where: { !$0.rectangles.isEmpty }) || canLocateText ? resolved : nil
+            let located: [AnnotationGeometry]
+            if resolved.contains(where: { $0.rectangles.isEmpty && $0.annotation.spelling != nil }),
+               let base = markerOffset() {
+                located = resolved.map { result in
+                    let annotation = result.annotation
+                    guard result.rectangles.isEmpty, annotation.spelling != nil,
+                          visible.map({ NSIntersectionRange($0, annotation.changedRange) == annotation.changedRange }) ?? true,
+                          let rect = markerBounds(for: annotation.changedRange, offset: base) else { return result }
+                    return AnnotationGeometry(annotation: annotation, rectangles: [rect], typeface: nil)
+                }
+            } else {
+                located = resolved
+            }
+            return located.contains(where: { !$0.rectangles.isEmpty }) || canLocateText ? located : nil
+        }
+
+        private nonisolated func markerOffset() -> Int? {
+            guard let value = parameterized(element, "AXTextMarkerRangeForUIElement", element),
+                  CFGetTypeID(value) == AXTextMarkerRangeGetTypeID(),
+                  let exposed = parameterized(element, "AXStringForTextMarkerRange", value) as? String,
+                  exposed.utf16.elementsEqual(text.utf16) else { return nil }
+            let range = value as! AXTextMarkerRange
+            let first = AXTextMarkerRangeCopyStartMarker(range)
+            let last = AXTextMarkerRangeCopyEndMarker(range)
+            guard let start = parameterized(element, "AXIndexForTextMarker", first) as? Int,
+                  let end = parameterized(element, "AXIndexForTextMarker", last) as? Int,
+                  start >= 0, end >= start, end - start == text.utf16.count else { return nil }
+            return start
+        }
+
+        private nonisolated func markerBounds(for range: NSRange, offset: Int) -> CGRect? {
+            guard range.length > 0, valid(range, in: text), NSMaxRange(range) <= Int.max - offset else { return nil }
+            let source = text as NSString
+            let expected = source.substring(with: range)
+            let start = offset + range.location
+            let end = offset + NSMaxRange(range)
+            if let first = textMarker(at: start, preferLeaf: true), let last = textMarker(at: end, preferLeaf: true),
+               let rect = markerBounds(from: first, to: last, matching: expected) {
+                return rect
+            }
+            guard let first = textMarker(at: start, preferLeaf: false),
+                  let last = textMarker(at: end, preferLeaf: false) else { return nil }
+            return markerBounds(from: first, to: last, matching: expected)
+        }
+
+        private nonisolated func textMarker(at index: Int, preferLeaf: Bool) -> AXTextMarker? {
+            if preferLeaf, index > 0,
+               let previous = textMarker(at: index - 1, preferLeaf: false),
+               let next = parameterized(element, "AXNextTextMarkerForTextMarker", previous),
+               CFGetTypeID(next) == AXTextMarkerGetTypeID(),
+               parameterized(element, "AXIndexForTextMarker", next) as? Int == index {
+                return (next as! AXTextMarker)
+            }
+            if preferLeaf, index < Int.max,
+               let following = textMarker(at: index + 1, preferLeaf: false),
+               let previous = parameterized(element, "AXPreviousTextMarkerForTextMarker", following),
+               CFGetTypeID(previous) == AXTextMarkerGetTypeID(),
+               parameterized(element, "AXIndexForTextMarker", previous) as? Int == index {
+                return (previous as! AXTextMarker)
+            }
+            guard let value = parameterized(element, "AXTextMarkerForIndex", NSNumber(value: index)),
+                  CFGetTypeID(value) == AXTextMarkerGetTypeID() else { return nil }
+            return (value as! AXTextMarker)
+        }
+
+        private nonisolated func markerBounds(from start: AXTextMarker, to end: AXTextMarker, matching text: String) -> CGRect? {
+            let range = AXTextMarkerRangeCreate(kCFAllocatorDefault, start, end)
+            guard let actual = parameterized(element, "AXStringForTextMarkerRange", range) as? String,
+                  actual.utf16.elementsEqual(text.utf16),
+                  let rect = rect(from: parameterized(element, "AXBoundsForTextMarkerRange", range))?.intersection(frame),
+                  !rect.isNull, (5...55).contains(rect.height),
+                  rect.width >= 1, rect.width <= rect.height * CGFloat(text.count + 1),
+                  rect.width < frame.width - 1 || rect.height < frame.height - 1 else { return nil }
+            return rect
         }
 
         private nonisolated func textFragments() -> [(AXUIElement, String, NSRange)] {
@@ -690,8 +763,11 @@ struct ExternalTextTarget {
     private nonisolated static func rawTextBounds(in element: AXUIElement, range: NSRange) -> CGRect? {
         var characters = CFRange(location: range.location, length: range.length)
         guard let parameter = AXValueCreate(.cfRange, &characters) else { return nil }
-        guard let value = parameterized(element, kAXBoundsForRangeParameterizedAttribute, parameter),
-              CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
+        return rect(from: parameterized(element, kAXBoundsForRangeParameterizedAttribute, parameter))
+    }
+
+    private nonisolated static func rect(from answer: CFTypeRef?) -> CGRect? {
+        guard let value = answer, CFGetTypeID(value) == AXValueGetTypeID() else { return nil }
         var rect = CGRect.zero
         guard AXValueGetValue(value as! AXValue, .cgRect, &rect),
               [rect.minX, rect.minY, rect.width, rect.height].allSatisfy(\.isFinite), rect.height > 0 else { return nil }

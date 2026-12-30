@@ -79,6 +79,7 @@
   "proxyError": "Kontrolli puhverserveri seadeid.",
   "remove": "Eemalda",
   "externalReview": "Kontroll teistes rakendustes",
+  "visualSpelling": "Tuvasta tähtede asukohad ekraanil",
   "reviewApps": "Rakendused",
   "externalReviewHelp": "Codex saab mustandi pärast kirjutamispausi ainult valitud rakendustes."
 }

@@ -79,6 +79,7 @@
   "proxyError": "Tarkista välityspalvelimen asetukset.",
   "remove": "Poista",
   "externalReview": "Tarkistus muissa apeissa",
+  "visualSpelling": "Paikanna kirjaimet näytöllä",
   "reviewApps": "Apit",
   "externalReviewHelp": "Codex saa luonnoksen kirjoitustauon jälkeen vain valituissa apeissa."
 }

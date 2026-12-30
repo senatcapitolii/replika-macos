@@ -79,6 +79,7 @@
   "proxyError": "Zkontrolujte nastavení proxy.",
   "remove": "Odebrat",
   "externalReview": "Kontrola v dalších aplikacích",
+  "visualSpelling": "Hledat polohu písmen na obrazovce",
   "reviewApps": "Aplikace",
   "externalReviewHelp": "Codex obdrží koncept po přestávce v psaní pouze ve vybraných aplikacích."
 }

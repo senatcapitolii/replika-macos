@@ -79,6 +79,7 @@
   "proxyError": "Provjerite postavke proxyja.",
   "remove": "Ukloni",
   "externalReview": "Provjera u drugim aplikacijama",
+  "visualSpelling": "Pronađi slova na zaslonu",
   "reviewApps": "Aplikacije",
   "externalReviewHelp": "Codex prima skicu nakon stanke u tipkanju samo u odabranim aplikacijama."
 }

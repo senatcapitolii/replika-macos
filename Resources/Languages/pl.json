@@ -79,6 +79,7 @@
   "proxyError": "Sprawdź ustawienia proxy.",
   "remove": "Usuń",
   "externalReview": "Korekta w innych aplikacjach",
+  "visualSpelling": "Wykrywaj położenie liter na ekranie",
   "reviewApps": "Aplikacje",
   "externalReviewHelp": "Po przerwie w pisaniu Codex otrzymuje wersję roboczą tylko w wybranych aplikacjach."
 }

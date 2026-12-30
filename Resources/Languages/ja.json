@@ -79,6 +79,7 @@
   "proxyError": "プロキシ設定を確認してください。",
   "remove": "削除",
   "externalReview": "ほかのアプリでチェック",
+  "visualSpelling": "画面上の文字の位置を検出",
   "reviewApps": "アプリ",
   "externalReviewHelp": "選択したアプリで入力を一時停止すると、Codexに下書きが送信されます。"
 }

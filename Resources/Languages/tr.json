@@ -79,6 +79,7 @@
   "proxyError": "Proxy ayarlarını kontrol edin.",
   "remove": "Kaldır",
   "externalReview": "Diğer uygulamalarda inceleme",
+  "visualSpelling": "Ekrandaki harflerin yerini bul",
   "reviewApps": "Uygulamalar",
   "externalReviewHelp": "Codex, yazmaya ara verildiğinde yalnızca seçili uygulamalardaki taslağı alır."
 }

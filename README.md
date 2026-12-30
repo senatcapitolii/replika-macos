@@ -26,6 +26,8 @@ After a pause, Codex suggests improvements to phrasing, punctuation, and capital
 
 For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the affected text when its position is available. When an editor only provides its field bounds, a compact correction appears inside the field if there is room. Click the green correction to apply it. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
 
+**Locate letters on screen** is optional and requires macOS Screen Recording permission. When an enabled editor omits a character position, Replika can use Vision to locate it within the focused draft. It samples only the draft rectangle in the focused window. Images and OCR text stay in memory and are used only to place spelling marks.
+
 ## Language and prompts
 
 Replika includes 68 interface languages. In **Settings → Language**, choose a language or select **Automatic** to follow your macOS preferences. Built-in prompts follow the interface language.

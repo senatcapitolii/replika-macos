@@ -79,6 +79,7 @@
   "proxyError": "Revisa a configuración do proxy.",
   "remove": "Eliminar",
   "externalReview": "Revisión noutras aplicacións",
+  "visualSpelling": "Localizar as letras na pantalla",
   "reviewApps": "Aplicacións",
   "externalReviewHelp": "Codex recibe o borrador tras unha pausa ao escribir, só nas aplicacións seleccionadas."
 }

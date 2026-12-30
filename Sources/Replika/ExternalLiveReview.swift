@@ -22,6 +22,9 @@ final class ExternalLiveReview {
     private var applying = false
     private var sessionAvailable = true
     private var preparedPID: pid_t?
+    private var visualLayout: (field: Field, geometry: [Field.AnnotationGeometry])?
+    private var scrollMonitor: Any?
+    private var scrollVersion = 0
 
     init(store: RewriteStore, available: @escaping () -> Bool) {
         self.store = store
@@ -34,8 +37,10 @@ final class ExternalLiveReview {
             monitor?.cancel()
             monitor = nil
             preparedPID = nil
+            stopWatchingScroll()
             return
         }
+        if store.visualSpelling { watchScroll() } else { stopWatchingScroll() }
         guard monitor == nil else { return }
         monitor = Task { [weak self] in
             while !Task.isCancelled {
@@ -59,6 +64,7 @@ final class ExternalLiveReview {
         styleTask = nil
         spelling = []
         suggestions = []
+        visualLayout = nil
         overlay.clear()
         if !keepingEffect { letterEffect.stop() }
         nextLayout = 0
@@ -67,8 +73,27 @@ final class ExternalLiveReview {
     func stop() {
         monitor?.cancel()
         monitor = nil
+        stopWatchingScroll()
         reset()
         NSSpellChecker.shared.closeSpellDocument(withTag: spellingTag)
+    }
+
+    private func watchScroll() {
+        guard scrollMonitor == nil else { return }
+        scrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, let field = self.field, self.foreground == field.pid else { return }
+                self.scrollVersion &+= 1
+                if self.visualLayout?.geometry.isEmpty == false { self.overlay.clear() }
+                self.visualLayout = nil
+                self.nextLayout = ProcessInfo.processInfo.systemUptime + 0.2
+            }
+        }
+    }
+
+    private func stopWatchingScroll() {
+        if let scrollMonitor { NSEvent.removeMonitor(scrollMonitor) }
+        scrollMonitor = nil
     }
 
     private var foreground: pid_t? {
@@ -139,9 +164,29 @@ final class ExternalLiveReview {
         nextLayout = now + 0.38
         let annotations = suggestions + Array(spelling.prefix(10))
         let currentVersion = version
-        let geometry = await Task.detached(priority: .utility) {
+        var geometry = await Task.detached(priority: .utility) {
             sample.geometry(for: annotations)
         }.value
+        let missingSpelling = spelling.prefix(10).filter { annotation in
+            geometry?.contains(where: { $0.annotation == annotation && !$0.rectangles.isEmpty }) != true
+        }
+        if store.visualSpelling, !missingSpelling.isEmpty, DraftTextRecognition.allowed,
+           version == currentVersion, foreground == sample.pid, !Task.isCancelled {
+            let currentScroll = scrollVersion
+            if visualLayout?.field.isSameDraft(as: sample) != true {
+                let found = await DraftTextRecognition.locate(missingSpelling, in: sample) { [weak self] in
+                    guard let self else { return false }
+                    return store.visualSpelling && version == currentVersion
+                        && scrollVersion == currentScroll && foreground == sample.pid
+                }
+                guard version == currentVersion, scrollVersion == currentScroll, foreground == sample.pid else { return }
+                visualLayout = (sample, found)
+                if !found.isEmpty { log.info("Located \(found.count) spelling corrections with local recognition") }
+            }
+            if let found = visualLayout?.geometry, !found.isEmpty {
+                geometry = (geometry ?? []).filter { !$0.rectangles.isEmpty } + found
+            }
+        }
         guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
               let top = NSScreen.screens.first?.frame.maxY else { return }
         let rect = sample.frame

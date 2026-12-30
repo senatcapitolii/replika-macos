@@ -79,6 +79,7 @@
   "proxyError": "Kontrollo cilësimet e përfaqësuesit.",
   "remove": "Hiqe",
   "externalReview": "Rishikim në aplikacione të tjera",
+  "visualSpelling": "Gjej pozicionin e shkronjave në ekran",
   "reviewApps": "Aplikacionet",
   "externalReviewHelp": "Codex e merr draftin pas një pauze në shkrim vetëm në aplikacionet e zgjedhura."
 }

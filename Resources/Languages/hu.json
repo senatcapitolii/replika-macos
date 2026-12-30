@@ -79,6 +79,7 @@
   "proxyError": "Ellenőrizze a proxybeállításokat.",
   "remove": "Eltávolítás",
   "externalReview": "Ellenőrzés más appokban",
+  "visualSpelling": "Betűk helyének felismerése a képernyőn",
   "reviewApps": "Appok",
   "externalReviewHelp": "A Codex csak a kiválasztott appokban kapja meg a piszkozatot a gépelési szünet után."
 }

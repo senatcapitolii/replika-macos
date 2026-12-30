@@ -79,6 +79,7 @@
   "proxyError": "Comprova la configuració del servidor intermediari.",
   "remove": "Elimina",
   "externalReview": "Revisió en altres aplicacions",
+  "visualSpelling": "Localitza les lletres a la pantalla",
   "reviewApps": "Aplicacions",
   "externalReviewHelp": "Codex rep l’esborrany quan fas una pausa només a les aplicacions seleccionades."
 }

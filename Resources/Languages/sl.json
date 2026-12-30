@@ -79,6 +79,7 @@
   "proxyError": "Preverite nastavitve posredniškega strežnika.",
   "remove": "Odstrani",
   "externalReview": "Pregled v drugih aplikacijah",
+  "visualSpelling": "Poišči položaj črk na zaslonu",
   "reviewApps": "Aplikacije",
   "externalReviewHelp": "Codex po premoru med tipkanjem prejme osnutek le v izbranih aplikacijah."
 }

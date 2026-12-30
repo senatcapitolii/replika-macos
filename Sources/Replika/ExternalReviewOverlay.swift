@@ -43,6 +43,12 @@ final class ExternalReviewOverlay {
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+        override func resetCursorRects() {
+            if mark.annotation.spelling != nil, letterHint != nil {
+                addCursorRect(bounds, cursor: .pointingHand)
+            }
+        }
+
         override func updateTrackingAreas() {
             if let tracking { removeTrackingArea(tracking) }
             super.updateTrackingAreas()
@@ -135,6 +141,8 @@ final class ExternalReviewOverlay {
     private var marks: [Mark] = []
     private var hovered: Mark?
     private let preview = ReviewHoverPreview()
+    private var badgeMonitor: Any?
+    private var pressedBadge: (mark: Mark, point: CGPoint)?
 
     func anchoredMarks(spelling: [EditorAnnotation], suggestions: [EditorAnnotation], near editor: CGRect) -> [Mark] {
         guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(editor) }) else { return [] }
@@ -233,14 +241,41 @@ final class ExternalReviewOverlay {
                 place(mark, frame: mark.bounds, hint: nil, interactive: true, select: select)
             }
         }
+        if marks.contains(where: { $0.spellingWord != nil }) {
+            badgeMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { [weak self] event in
+                let point = NSEvent.mouseLocation
+                let isDown = event.type == .leftMouseDown
+                DispatchQueue.main.async {
+                    self?.handleBadgePress(at: point, isDown: isDown, select: select)
+                }
+            }
+        }
     }
 
     func clear() {
+        if let badgeMonitor { NSEvent.removeMonitor(badgeMonitor) }
+        badgeMonitor = nil
+        pressedBadge = nil
         hovered = nil
         preview.hide()
         display.forEach { $0.orderOut(nil) }
         display = []
         marks = []
+    }
+
+    private func handleBadgePress(at point: CGPoint, isDown: Bool, select: (Mark) -> Void) {
+        let mark = marks.first { candidate in
+            candidate.spellingWord.map { $0.frame.union($0.hint).contains(point) } ?? false
+        }
+        if isDown {
+            pressedBadge = mark.map { ($0, point) }
+        } else {
+            let pressed = pressedBadge
+            pressedBadge = nil
+            guard let mark, let pressed, pressed.mark == mark,
+                  abs(point.x - pressed.point.x) <= 4, abs(point.y - pressed.point.y) <= 4 else { return }
+            select(mark)
+        }
     }
 
     private func place(_ mark: Mark, frame: CGRect, hint: CGRect?, interactive: Bool, select: @escaping (Mark) -> Void) {

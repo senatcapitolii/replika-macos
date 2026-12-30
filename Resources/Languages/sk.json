@@ -79,6 +79,7 @@
   "proxyError": "Skontrolujte nastavenia proxy.",
   "remove": "Odstrániť",
   "externalReview": "Kontrola v iných aplikáciách",
+  "visualSpelling": "Zisťovať polohu písmen na obrazovke",
   "reviewApps": "Aplikácie",
   "externalReviewHelp": "Codex dostane koncept po prestávke v písaní iba vo vybraných aplikáciách."
 }

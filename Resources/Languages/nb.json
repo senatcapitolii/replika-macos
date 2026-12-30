@@ -79,6 +79,7 @@
   "proxyError": "Sjekk innstillingene for mellomtjeneren.",
   "remove": "Fjern",
   "externalReview": "Gjennomgang i andre apper",
+  "visualSpelling": "Finn bokstaver på skjermen",
   "reviewApps": "Apper",
   "externalReviewHelp": "Codex mottar utkastet etter en skrivepause bare i valgte apper."
 }

@@ -79,6 +79,7 @@
   "proxyError": "Pārbaudiet starpniekservera iestatījumus.",
   "remove": "Noņemt",
   "externalReview": "Pārbaude citās lietotnēs",
+  "visualSpelling": "Noteikt burtu atrašanās vietu ekrānā",
   "reviewApps": "Lietotnes",
   "externalReviewHelp": "Codex pēc rakstīšanas pauzes saņem melnrakstu tikai atlasītajās lietotnēs."
 }

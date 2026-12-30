@@ -79,6 +79,7 @@
   "proxyError": "Patikrink tarpinio serverio nuostatas.",
   "remove": "Pašalinti",
   "externalReview": "Peržiūra kitose programose",
+  "visualSpelling": "Nustatyti raidžių vietą ekrane",
   "reviewApps": "Programos",
   "externalReviewHelp": "„Codex“ po rašymo pauzės gauna juodraštį tik pasirinktose programose."
 }

@@ -83,6 +83,7 @@ final class RewriteStore: ObservableObject {
             externalReviewDidChange?()
         }
     }
+    @Published private(set) var visualSpelling: Bool
     @Published private(set) var externalReviewApps: Set<String> {
         didSet {
             preferences.set(externalReviewApps.sorted(), forKey: "externalReviewApps")
@@ -162,6 +163,7 @@ final class RewriteStore: ObservableObject {
         autoInsert = preferences.bool(forKey: "autoInsertAfterReturn")
         interactiveReview = preferences.bool(forKey: "interactiveReview")
         externalReview = preferences.bool(forKey: "externalReview")
+        visualSpelling = preferences.bool(forKey: "visualSpelling")
         externalReviewApps = Set(preferences.stringArray(forKey: "externalReviewApps")
                                  ?? ["ru.keepcoder.Telegram", "org.telegram.desktop"])
         if let data = preferences.data(forKey: "proxySettings") {
@@ -227,6 +229,13 @@ final class RewriteStore: ObservableObject {
 
     func setExternalReviewApp(_ id: String, allowed: Bool) {
         if allowed { externalReviewApps.insert(id) } else { externalReviewApps.remove(id) }
+    }
+
+    func setVisualSpelling(_ enabled: Bool) {
+        visualSpelling = enabled
+        preferences.set(enabled, forKey: "visualSpelling")
+        externalReviewDidChange?()
+        if enabled { DraftTextRecognition.requestAccess() }
     }
 
     private func makeReviewRequest(for text: String) -> LiveReview.Request? {

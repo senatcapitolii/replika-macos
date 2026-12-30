@@ -79,6 +79,7 @@
   "proxyError": "Check the proxy settings.",
   "remove": "Remove",
   "externalReview": "Review in other apps",
+  "visualSpelling": "Locate letters on screen",
   "reviewApps": "Apps",
   "externalReviewHelp": "Codex receives the draft after a typing pause in selected apps only."
 }

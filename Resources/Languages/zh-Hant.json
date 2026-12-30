@@ -79,6 +79,7 @@
   "proxyError": "請檢查代理伺服器設定。",
   "remove": "移除",
   "externalReview": "在其他 App 中審閱",
+  "visualSpelling": "定位螢幕上的字元",
   "reviewApps": "App",
   "externalReviewHelp": "Codex 只會在所選 App 暫停輸入時接收草稿。"
 }

@@ -43,6 +43,7 @@ struct ExternalTextTarget {
         fileprivate let element: AXUIElement
         let text: String
         let frame: CGRect
+        let windowFrame: CGRect?
         private let visible: NSRange?
 
         struct AnnotationGeometry: Sendable {
@@ -90,11 +91,17 @@ struct ExternalTextTarget {
                 CFGetTypeID(value) == AXUIElementGetTypeID() ? (value as! AXUIElement) : nil
             }
             if let window { AXUIElementSetMessagingTimeout(window, 0.07) }
-            let visibleFrame = window.flatMap { frame(of: $0) }.map { field.intersection($0) } ?? field
+            let windowFrame = window.flatMap { frame(of: $0) }
+            let visibleFrame = windowFrame.map { field.intersection($0) } ?? field
             guard !visibleFrame.isNull, !visibleFrame.isEmpty else { return nil }
             let visible = range(from: attribute(element, kAXVisibleCharacterRangeAttribute))
-            return ReviewField(pid: pid, element: element, text: text, frame: visibleFrame,
+            return ReviewField(pid: pid, element: element, text: text, frame: visibleFrame, windowFrame: windowFrame,
                                visible: visible?.length == 0 ? nil : visible)
+        }
+
+        nonisolated func isSameDraft(as other: ReviewField) -> Bool {
+            matches(other) && frame == other.frame && windowFrame == other.windowFrame
+                && visible == other.visible && text.utf16.elementsEqual(other.text.utf16)
         }
 
         nonisolated func geometry(for annotations: [EditorAnnotation]) -> [AnnotationGeometry]? {

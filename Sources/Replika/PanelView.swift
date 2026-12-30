@@ -415,6 +415,9 @@ struct PanelView: View {
                 Spacer(minLength: 4)
                 Button(t(.reviewApps)) { choosingReviewApps = true }
             }
+            Toggle(t(.visualSpelling), isOn: Binding(get: { store.visualSpelling }, set: store.setVisualSpelling))
+                .toggleStyle(.checkbox)
+                .disabled(!store.externalReview)
             if !store.accessibilityAllowed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(t(.accessibilityNeeded))

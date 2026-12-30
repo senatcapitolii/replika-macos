@@ -46,6 +46,7 @@
   "cliTimeout": "La atendtempo de CLI finiĝis.",
   "cliError": "CLI liveris eraron aŭ neniun tekston.",
   "clipboardError": "Kopiado malsukcesis.",
+  "insertError": "Ne eblis enmeti la tekston. La rezulto estas en la historio.",
   "editPrompt": "Korektu la literumadon, gramatikon kaj vortumadon. Konservu la lingvon, faktojn kaj signifon.",
   "composePrompt": "Verku mesaĝon laŭ la instrukcioj. Respektu la postulitajn lingvon, tonon kaj faktojn.",
   "quit": "Eliru",

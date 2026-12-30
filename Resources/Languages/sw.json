@@ -46,6 +46,7 @@
   "cliTimeout": "Muda wa kusubiri CLI umeisha.",
   "cliError": "CLI imetoa hitilafu au haijatoa maandishi.",
   "clipboardError": "Kunakili kumeshindwa.",
+  "insertError": "Maandishi hayakuweza kuingizwa. Matokeo yako kwenye historia.",
   "editPrompt": "Sahihisha tahajia, sarufi na mpangilio wa maneno. Hifadhi lugha, taarifa na maana.",
   "composePrompt": "Andika ujumbe kwa kufuata maelekezo. Heshimu lugha, mtindo na taarifa zilizoombwa.",
   "quit": "Ondoka",

@@ -46,6 +46,7 @@
   "cliTimeout": "Isteklo je vrijeme čekanja na CLI.",
   "cliError": "CLI je vratio grešku ili nije vratio tekst.",
   "clipboardError": "Kopiranje nije uspjelo.",
+  "insertError": "Tekst nije moguće umetnuti. Rezultat je u historiji.",
   "editPrompt": "Ispravi pravopis, gramatiku i izraze. Zadrži jezik, činjenice i značenje.",
   "composePrompt": "Sastavi poruku prema uputama. Zadrži traženi jezik, ton i činjenice.",
   "quit": "Zatvori",

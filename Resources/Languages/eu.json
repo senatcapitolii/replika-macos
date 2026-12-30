@@ -46,6 +46,7 @@
   "cliTimeout": "CLIaren itxaronaldia amaitu da.",
   "cliError": "CLIak errorea itzuli du edo ez du testurik eman.",
   "clipboardError": "Ezin izan da kopiatu.",
+  "insertError": "Ezin izan da testua txertatu. Emaitza historian dago.",
   "editPrompt": "Zuzendu ortografia, gramatika eta esamoldeak. Mantendu hizkuntza, gertakariak eta esanahia.",
   "composePrompt": "Idatzi mezu bat jarraibideen arabera. Errespetatu eskatutako hizkuntza, tonua eta gertakariak.",
   "quit": "Irten",

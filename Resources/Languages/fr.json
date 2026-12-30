@@ -46,6 +46,7 @@
   "cliTimeout": "Le délai de la CLI a expiré.",
   "cliError": "La CLI a renvoyé une erreur ou aucun texte.",
   "clipboardError": "Échec de la copie.",
+  "insertError": "Impossible d’insérer le texte. Le résultat est dans l’historique.",
   "editPrompt": "Corrige l’orthographe, la grammaire et les formulations. Conserve la langue, les faits et le sens.",
   "composePrompt": "Rédige un message à partir des consignes. Respecte la langue, le ton et les faits indiqués.",
   "quit": "Quitter",

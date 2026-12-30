@@ -46,6 +46,7 @@
   "cliTimeout": "Koha e pritjes për CLI skadoi.",
   "cliError": "CLI ktheu gabim ose nuk ktheu tekst.",
   "clipboardError": "Kopjimi dështoi.",
+  "insertError": "Teksti nuk mund të futej. Rezultati është te historiku.",
   "editPrompt": "Korrigjo drejtshkrimin, gramatikën dhe formulimet. Ruaj gjuhën, faktet dhe kuptimin.",
   "composePrompt": "Harto një mesazh sipas udhëzimeve. Respekto gjuhën, tonin dhe faktet e përcaktuara.",
   "quit": "Dil",

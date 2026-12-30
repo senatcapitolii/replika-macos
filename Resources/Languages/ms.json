@@ -46,6 +46,7 @@
   "cliTimeout": "Had masa CLI tamat.",
   "cliError": "CLI mengembalikan ralat atau tiada teks.",
   "clipboardError": "Salinan gagal.",
+  "insertError": "Teks tidak dapat disisipkan. Hasilnya ada dalam sejarah.",
   "editPrompt": "Betulkan ejaan, tatabahasa dan ungkapan. Kekalkan bahasa, fakta dan maksud.",
   "composePrompt": "Karang mesej mengikut arahan. Patuhi bahasa, nada dan fakta yang diminta.",
   "quit": "Keluar",

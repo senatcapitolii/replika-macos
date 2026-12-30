@@ -46,6 +46,7 @@
   "cliTimeout": "S’ha esgotat el temps d’espera de la CLI.",
   "cliError": "La CLI ha retornat un error o cap text.",
   "clipboardError": "No s’ha pogut copiar.",
+  "insertError": "No s’ha pogut inserir el text. El resultat és a l’historial.",
   "editPrompt": "Corregeix l’ortografia, la gramàtica i la redacció. Conserva l’idioma, els fets i el sentit.",
   "composePrompt": "Redacta un missatge segons les instruccions. Respecta l’idioma, el to i els fets indicats.",
   "quit": "Surt",

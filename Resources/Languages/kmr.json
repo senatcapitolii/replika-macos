@@ -46,6 +46,7 @@
   "cliTimeout": "Dema bendewariya CLI bi dawî bû.",
   "cliError": "CLI xeletiyek vegerand an nivîs nevegirand.",
   "clipboardError": "Kopîkirin bi ser neket.",
+  "insertError": "Nivîs nehat têxistin. Encam di dîrokê de ye.",
   "editPrompt": "Rastnivîs, rêziman û gotinan rast bike. Ziman, rastî û wateyê biparêze.",
   "composePrompt": "Li gor rêwerzan peyamekê binivîse. Ziman, şêwaz û rastiyên daxwazkirî biparêze.",
   "quit": "Derkeve",

@@ -46,6 +46,7 @@
   "cliTimeout": "Naubos ang oras ng paghihintay sa CLI.",
   "cliError": "Nagbalik ng error ang CLI o walang ibinalik na teksto.",
   "clipboardError": "Hindi nakopya.",
+  "insertError": "Hindi naipasok ang teksto. Nasa kasaysayan ang resulta.",
   "editPrompt": "Iwasto ang baybay, gramatika, at pagkakasulat. Panatilihin ang wika, mga detalye, at kahulugan.",
   "composePrompt": "Bumuo ng mensahe mula sa tagubilin. Sundin ang hiniling na wika, tono, at mga detalye.",
   "quit": "Lumabas",

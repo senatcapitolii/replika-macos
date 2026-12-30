@@ -144,19 +144,20 @@ final class ExternalLiveReview {
         }.value
         guard !Task.isCancelled, version == currentVersion, foreground == sample.pid, !applying,
               let top = NSScreen.screens.first?.frame.maxY else { return }
+        let rect = sample.frame
+        let viewport = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
         let marks: [ExternalReviewOverlay.Mark]
         if let geometry {
             marks = geometry.flatMap { result in
                 result.rectangles.enumerated().map { index, rect in
                     let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
                     return ExternalReviewOverlay.Mark(annotation: result.annotation, bounds: bounds,
-                                                      showsLetterHint: index == 0, typeface: result.typeface)
+                                                      showsLetterHint: index == 0, typeface: result.typeface,
+                                                      viewport: viewport)
                 }
             }
         } else {
-            let rect = sample.frame
-            let bounds = CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height)
-            marks = overlay.anchoredMarks(spelling: spelling, suggestions: suggestions, near: bounds)
+            marks = overlay.anchoredMarks(spelling: spelling, suggestions: suggestions, near: viewport)
         }
         let visibleMarks = Array(marks.prefix(32))
         overlay.show(visibleMarks) { [weak self] mark in

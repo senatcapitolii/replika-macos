@@ -46,6 +46,7 @@
   "cliTimeout": "Vypršel časový limit CLI.",
   "cliError": "CLI vrátilo chybu nebo žádný text.",
   "clipboardError": "Kopírování se nezdařilo.",
+  "insertError": "Text se nepodařilo vložit. Výsledek je v historii.",
   "editPrompt": "Oprav pravopis, gramatiku a formulace. Zachovej jazyk, fakta a smysl.",
   "composePrompt": "Napiš zprávu podle pokynů. Dodrž zadaný jazyk, tón a fakta.",
   "quit": "Ukončit",

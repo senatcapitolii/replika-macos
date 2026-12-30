@@ -46,6 +46,7 @@
   "cliTimeout": "Die CLI se wagtyd het verstryk.",
   "cliError": "Die CLI het ’n fout of geen teks teruggegee.",
   "clipboardError": "Kon nie kopieer nie.",
+  "insertError": "Kon nie teks invoeg nie. Sien Geskiedenis.",
   "editPrompt": "Korrigeer spelling, grammatika en bewoording. Behou die taal, feite en betekenis.",
   "composePrompt": "Skryf ’n boodskap volgens die instruksies. Gebruik die verlangde taal en toon en behou die feite.",
   "quit": "Sluit af",

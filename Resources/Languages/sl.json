@@ -46,6 +46,7 @@
   "cliTimeout": "Časovna omejitev CLI je potekla.",
   "cliError": "CLI je vrnil napako ali besedila ni vrnil.",
   "clipboardError": "Kopiranje ni uspelo.",
+  "insertError": "Besedila ni bilo mogoče vstaviti. Rezultat je v zgodovini.",
   "editPrompt": "Popravi pravopis, slovnico in izraze. Ohrani jezik, dejstva in pomen.",
   "composePrompt": "Sestavi sporočilo po navodilih. Upoštevaj zahtevani jezik, ton in dejstva.",
   "quit": "Zapri",

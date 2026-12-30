@@ -46,6 +46,7 @@
   "cliTimeout": "Se agotó el tiempo de espera de la CLI.",
   "cliError": "La CLI devolvió un error o ningún texto.",
   "clipboardError": "No se pudo copiar.",
+  "insertError": "No se pudo insertar el texto. El resultado está en el historial.",
   "editPrompt": "Corrige la ortografía, la gramática y la redacción. Conserva el idioma, los hechos y el sentido.",
   "composePrompt": "Redacta un mensaje a partir de las instrucciones. Respeta el idioma, el tono y los hechos indicados.",
   "quit": "Salir",

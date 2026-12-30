@@ -46,6 +46,7 @@
   "cliTimeout": "Przekroczono limit czasu CLI.",
   "cliError": "CLI zwróciło błąd lub brak tekstu.",
   "clipboardError": "Nie udało się skopiować.",
+  "insertError": "Nie udało się wstawić tekstu. Wynik jest w historii.",
   "editPrompt": "Popraw pisownię, gramatykę i sformułowania. Zachowaj język, fakty i sens.",
   "composePrompt": "Napisz wiadomość według wskazówek. Zachowaj podany język, ton i fakty.",
   "quit": "Zakończ",

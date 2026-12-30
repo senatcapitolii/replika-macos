@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
+import CoreText
 import OSLog
 
 @MainActor
@@ -21,6 +22,7 @@ struct ExternalTextTarget {
 
     private let origin: Origin
     private var activity: SelectionActivity?
+    private var verifiesWithCopy = false
     private nonisolated static let eventMarker: Int64 = 0x5265706c696b61
     private static let logger = Logger(subsystem: "local.replika.message-editor", category: "Selection")
 
@@ -28,6 +30,12 @@ struct ExternalTextTarget {
 
     static func requestAccess() {
         AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+    }
+
+    enum ReplacementResult {
+        case replaced
+        case pasteSent
+        case failed
     }
 
     struct ReviewField: @unchecked Sendable {
@@ -121,28 +129,19 @@ struct ExternalTextTarget {
             }
             let located: [AnnotationGeometry]
             if resolved.contains(where: { $0.rectangles.isEmpty && $0.annotation.spelling != nil }),
-               let base = markerOffset() {
+               let field = fieldMarkerRange() {
+                let fieldStart = AXTextMarkerRangeCopyStartMarker(field)
                 located = resolved.map { result in
                     let annotation = result.annotation
                     guard result.rectangles.isEmpty, annotation.spelling != nil,
                           visible.map({ NSIntersectionRange($0, annotation.changedRange) == annotation.changedRange }) ?? true,
-                          let rect = markerBounds(for: annotation.changedRange, offset: base) else { return result }
+                          let rect = markerBounds(for: annotation.changedRange, fieldStart: fieldStart) else { return result }
                     return AnnotationGeometry(annotation: annotation, rectangles: [rect], typeface: nil)
                 }
             } else {
                 located = resolved
             }
             return located.contains(where: { !$0.rectangles.isEmpty }) || canLocateText ? located : nil
-        }
-
-        private nonisolated func markerOffset() -> Int? {
-            guard let range = fieldMarkerRange() else { return nil }
-            let first = AXTextMarkerRangeCopyStartMarker(range)
-            let last = AXTextMarkerRangeCopyEndMarker(range)
-            guard let start = parameterized(element, "AXIndexForTextMarker", first) as? Int,
-                  let end = parameterized(element, "AXIndexForTextMarker", last) as? Int,
-                  start >= 0, end >= start, end - start == text.utf16.count else { return nil }
-            return start
         }
 
         private nonisolated func fieldMarkerRange() -> AXTextMarkerRange? {
@@ -153,19 +152,61 @@ struct ExternalTextTarget {
             return (value as! AXTextMarkerRange)
         }
 
-        private nonisolated func markerBounds(for range: NSRange, offset: Int) -> CGRect? {
-            guard range.length > 0, valid(range, in: text), NSMaxRange(range) <= Int.max - offset else { return nil }
+        nonisolated func caretBounds(at offset: Int) -> CGRect? {
+            let caret = NSRange(location: offset, length: 0)
+            guard valid(caret, in: text) else { return nil }
+            if let native = rawTextBounds(in: element, range: caret), let rect = validatedCaret(native) { return rect }
+            if let selection = selectedMarkerRange(),
+               let rect = markerCaret(AXTextMarkerRangeCopyEndMarker(selection)) { return rect }
+            let source = text as NSString
+            let fieldStart = fieldMarkerRange().map { AXTextMarkerRangeCopyStartMarker($0) }
+            if let fieldStart, let marker = marker(atPrefix: source.substring(to: offset), fieldStart: fieldStart),
+               let rect = markerCaret(marker) { return rect }
+            guard source.length > 0 else { return nil }
+            let character = source.rangeOfComposedCharacterSequence(at: min(offset, source.length - 1))
+            let bounds = rectangles(for: character, in: element, source: source).first
+                ?? fieldStart.flatMap { markerBounds(for: character, fieldStart: $0) }
+            guard let bounds, !bounds.isEmpty else { return nil }
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: source.substring(with: character)))
+            let glyphs = CTLineGetGlyphRuns(line) as! [CTRun]
+            let rtl = glyphs.first.map { CTRunGetStatus($0).contains(.rightToLeft) } ?? false
+            let x = (offset == source.length) == rtl ? bounds.minX : bounds.maxX
+            return CGRect(x: x, y: bounds.minY, width: 0, height: bounds.height)
+        }
+
+        private nonisolated func validatedCaret(_ rect: CGRect) -> CGRect? {
+            guard (5...55).contains(rect.height), rect.width <= 6,
+                  frame.insetBy(dx: -2, dy: -2).contains(CGPoint(x: rect.midX, y: rect.midY)) else { return nil }
+            return CGRect(x: rect.midX, y: rect.minY, width: 0, height: rect.height)
+        }
+
+        private nonisolated func markerCaret(_ marker: AXTextMarker) -> CGRect? {
+            let range = AXTextMarkerRangeCreate(kCFAllocatorDefault, marker, marker)
+            guard let rect = rect(from: parameterized(element, "AXBoundsForTextMarkerRange", range)) else { return nil }
+            return validatedCaret(rect)
+        }
+
+        private nonisolated func markerBounds(for range: NSRange, fieldStart: AXTextMarker) -> CGRect? {
+            guard range.length > 0, valid(range, in: text) else { return nil }
             let source = text as NSString
             let expected = source.substring(with: range)
-            let start = offset + range.location
-            let end = offset + NSMaxRange(range)
-            if let first = textMarker(at: start, preferLeaf: true), let last = textMarker(at: end, preferLeaf: true),
-               let rect = markerBounds(from: first, to: last, matching: expected) {
-                return rect
+            let prefix = source.substring(to: range.location)
+            guard let first = marker(atPrefix: prefix, fieldStart: fieldStart),
+                  let last = marker(atPrefix: prefix + expected, fieldStart: fieldStart),
+                  let markers = markerRange(from: first, to: last, matching: expected) else { return nil }
+            if let raw = rect(from: parameterized(element, "AXBoundsForTextMarkerRange", markers)) {
+                let clipped = raw.intersection(frame)
+                if !clipped.isNull, (5...55).contains(clipped.height), clipped.width >= 1,
+                   clipped.width <= clipped.height * CGFloat(expected.count + 1),
+                   clipped.width < frame.width - 1 || clipped.height < frame.height - 1 { return clipped }
             }
-            guard let first = textMarker(at: start, preferLeaf: false),
-                  let last = textMarker(at: end, preferLeaf: false) else { return nil }
-            return markerBounds(from: first, to: last, matching: expected)
+            guard let before = markerCaret(first), let after = markerCaret(last),
+                  abs(before.midY - after.midY) <= 2 else { return nil }
+            let width = abs(after.midX - before.midX)
+            guard width >= 1, width <= before.height * CGFloat(expected.count + 1) else { return nil }
+            let clipped = CGRect(x: min(before.midX, after.midX), y: before.minY, width: width, height: before.height)
+                .intersection(frame)
+            return clipped.isEmpty ? nil : clipped
         }
 
         private nonisolated func textMarker(at index: Int, preferLeaf: Bool) -> AXTextMarker? {
@@ -186,15 +227,6 @@ struct ExternalTextTarget {
             guard let value = parameterized(element, "AXTextMarkerForIndex", NSNumber(value: index)),
                   CFGetTypeID(value) == AXTextMarkerGetTypeID() else { return nil }
             return (value as! AXTextMarker)
-        }
-
-        private nonisolated func markerBounds(from start: AXTextMarker, to end: AXTextMarker, matching text: String) -> CGRect? {
-            guard let range = markerRange(from: start, to: end, matching: text),
-                  let rect = rect(from: parameterized(element, "AXBoundsForTextMarkerRange", range))?.intersection(frame),
-                  !rect.isNull, (5...55).contains(rect.height),
-                  rect.width >= 1, rect.width <= rect.height * CGFloat(text.count + 1),
-                  rect.width < frame.width - 1 || rect.height < frame.height - 1 else { return nil }
-            return rect
         }
 
         private nonisolated func markerRange(from start: AXTextMarker, to end: AXTextMarker,
@@ -326,7 +358,7 @@ struct ExternalTextTarget {
             return NSRange(location: range.location, length: range.length)
         }
 
-        private nonisolated static func frame(of element: AXUIElement) -> CGRect? {
+        fileprivate nonisolated static func frame(of element: AXUIElement) -> CGRect? {
             guard let position = attribute(element, kAXPositionAttribute),
                   let size = attribute(element, kAXSizeAttribute),
                   CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
@@ -488,12 +520,14 @@ struct ExternalTextTarget {
     static func captureForShortcut() async -> ExternalTextTarget? {
         guard let source = SelectionSource.capture() else { return nil }
         let editor = focusedEditor()
-        let target = editor?.accessibilityTarget
-        if let target, !target.selectedText.isEmpty {
+        var target = editor?.accessibilityTarget
+        if target?.selectedText.isEmpty == false {
+            target?.activity = SelectionActivity()
             logger.info("Captured selection through Accessibility")
             return target
         }
-        if editor?.value == "", editor?.range?.length == 0 { return target }
+        // Some editors copy the current line when the selection is collapsed.
+        if editor?.range?.length == 0, editor?.value != nil { return target }
 
         // The explicit shortcut also works in views that only expose a Copy action.
         let activity = SelectionActivity()
@@ -502,64 +536,110 @@ struct ExternalTextTarget {
         }), activity.isUnchanged, !copied.isEmpty {
             logger.info("Captured selection through the copy action")
             return ExternalTextTarget(selectedText: copied, bounds: target?.bounds,
-                                      origin: editor.map(Origin.editor) ?? .selection(source), activity: activity)
+                                      origin: editor.map(Origin.editor) ?? .selection(source), activity: activity,
+                                      verifiesWithCopy: true)
         }
         activity.stop()
         return source.isCurrent() && editor?.isCurrent() != false ? target : nil
     }
 
-    func replace(with text: String) async -> Bool {
+    func popupAnchor() -> NSRect? {
+        guard case .editor(let editor) = origin else { return nil }
+        if let field = ReviewField.capture(pid: editor.pid), CFEqual(field.element, editor.element),
+           let range = editor.range, let caret = field.caretBounds(at: NSMaxRange(range)) {
+            return Self.screenBounds(caret)
+        }
+        if let bounds, editor.range?.length != 0 || bounds.width <= 6 { return bounds }
+        return Self.fieldAnchor(for: editor.element)
+    }
+
+    static func focusedFieldBounds() -> NSRect? {
+        guard let editor = focusedEditor() else { return nil }
+        return fieldAnchor(for: editor.element)
+    }
+
+    private static func fieldAnchor(for element: AXUIElement) -> NSRect? {
+        guard let frame = ReviewField.frame(of: element), let rect = screenBounds(frame) else { return nil }
+        let x = rect.minX + min(28, rect.width / 2)
+        return CGRect(x: x, y: rect.maxY - min(24, rect.height), width: 0, height: min(24, rect.height))
+    }
+
+    func replace(with text: String) async -> ReplacementResult {
         defer { activity?.stop() }
         let editor: Editor
         switch origin {
         case .editor(let target):
             editor = target
         case .selection(let source):
-            guard source.isCurrent() else { return false }
-            guard let target = Self.focusedEditor(), target.canReplace else {
+            guard source.isCurrent() else { return .failed }
+            guard let target = Self.focusedEditor() else {
                 return await pasteIntoSelection(text, source: source)
             }
             editor = target
         }
-        guard !Task.isCancelled, editor.isCurrent() else { return false }
-        if let activity {
+        guard !Task.isCancelled, !IsSecureEventInputEnabled(), editor.canReplace, editor.isCurrent(),
+              activity?.isUnchanged != false else { return .failed }
+        if verifiesWithCopy, let activity {
             guard activity.isUnchanged, await Self.copySelection(from: editor.pid, while: editor.isCurrent) == selectedText,
-                  activity.isUnchanged else { return false }
+                  activity.isUnchanged else { return .failed }
         } else {
-            guard editor.accessibilityTarget?.selectedText == selectedText else { return false }
+            guard editor.accessibilityTarget?.selectedText.utf16.elementsEqual(selectedText.utf16) == true
+            else { return .failed }
         }
-        if text == selectedText { return true }
+        if text.utf16.elementsEqual(selectedText.utf16) { return .replaced }
 
         let expected = editor.value.flatMap { value in
-            editor.range.flatMap { range in
-                Self.valid(range, in: value) ? (value as NSString).replacingCharacters(in: range, with: text) : nil
+            editor.range.flatMap { range -> String? in
+                let source = value as NSString
+                guard Self.valid(range, in: value),
+                      source.substring(with: range).utf16.elementsEqual(selectedText.utf16) else { return nil }
+                return source.replacingCharacters(in: range, with: text)
             }
         }
-        if activity == nil, Self.isSettable(editor.element, kAXSelectedTextAttribute) {
+        if !verifiesWithCopy, Self.isSettable(editor.element, kAXSelectedTextAttribute) {
             let status = AXUIElementSetAttributeValue(editor.element, kAXSelectedTextAttribute as CFString, text as CFString)
             if status == .success {
-                guard let expected else { return true }
-                return await editor.valueChanges(to: expected)
+                guard let expected else { return .pasteSent }
+                if await editor.valueChanges(to: expected, attempts: 12) { return .replaced }
             }
             // A timed-out write may have reached the editor already.
-            if status == .cannotComplete { return false }
+            if status == .cannotComplete { return .failed }
         }
 
-        guard !Task.isCancelled, activity?.isUnchanged != false, editor.isCurrent(),
-              NSPasteboard.general.string(forType: .string) == text,
-              Self.postCommand(kVK_ANSI_V, to: editor.pid) else { return false }
-        if let expected, activity == nil { return await editor.valueChanges(to: expected) }
-        return true
+        return await Self.pasteTemporarily(text, to: editor.pid, while: {
+            activity?.isUnchanged != false && editor.isCurrent()
+        }, confirming: {
+            if let expected { return await editor.valueChanges(to: expected, attempts: 20) ? .replaced : .failed }
+            try? await Task.sleep(for: .milliseconds(450))
+            return .pasteSent
+        })
     }
 
-    private func pasteIntoSelection(_ text: String, source: SelectionSource) async -> Bool {
+    private func pasteIntoSelection(_ text: String, source: SelectionSource) async -> ReplacementResult {
         guard !Task.isCancelled, let activity, activity.isUnchanged, !source.isReadOnly,
               await Self.copySelection(from: source.pid, while: source.isCurrent) == selectedText,
-              activity.isUnchanged, source.isCurrent(), NSPasteboard.general.string(forType: .string) == text,
-              Self.postCommand(kVK_ANSI_V, to: source.pid) else { return false }
-        // The host accepted a Paste event, but exposes no editor value to verify the result.
-        Self.logger.info("Sent Paste to the unchanged selection in its source app")
-        return false
+              activity.isUnchanged, source.isCurrent() else { return .failed }
+        if text.utf16.elementsEqual(selectedText.utf16) { return .replaced }
+        return await Self.pasteTemporarily(text, to: source.pid, while: {
+            activity.isUnchanged && source.isCurrent()
+        }, confirming: {
+            try? await Task.sleep(for: .milliseconds(450))
+            return .pasteSent
+        })
+    }
+
+    private static func pasteTemporarily(_ text: String, to pid: pid_t, while isCurrent: () -> Bool,
+                                         confirming: () async -> ReplacementResult) async -> ReplacementResult {
+        guard !Task.isCancelled, !IsSecureEventInputEnabled(), isCurrent() else { return .failed }
+        let clipboard = NSPasteboard.general
+        let baseline = clipboard.changeCount
+        guard let saved = ClipboardSnapshot(clipboard), clipboard.changeCount == baseline else { return .failed }
+        let owned = clipboard.clearContents()
+        defer { if clipboard.changeCount == owned { saved.restore(to: clipboard) } }
+        guard clipboard.setString(text, forType: .string), clipboard.changeCount == owned,
+              !Task.isCancelled, !IsSecureEventInputEnabled(), isCurrent(),
+              postCommand(kVK_ANSI_V, to: pid) else { return .failed }
+        return await confirming()
     }
 
     func waitForApplicationFocus() async {
@@ -877,7 +957,12 @@ struct ExternalTextTarget {
     }
 
     private static func textBounds(in element: AXUIElement, range: NSRange) -> NSRect? {
-        guard let primary = NSScreen.screens.first, let rect = rawTextBounds(in: element, range: range) else { return nil }
+        guard let rect = rawTextBounds(in: element, range: range) else { return nil }
+        return screenBounds(rect)
+    }
+
+    private static func screenBounds(_ rect: CGRect) -> NSRect? {
+        guard let primary = NSScreen.screens.first else { return nil }
         return NSRect(x: rect.minX, y: primary.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
     }
 

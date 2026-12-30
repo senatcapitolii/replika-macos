@@ -46,6 +46,7 @@
   "cliTimeout": "CLI ooteaeg sai täis.",
   "cliError": "CLI tagastas vea või ei tagastanud teksti.",
   "clipboardError": "Kopeerimine nurjus.",
+  "insertError": "Teksti ei saanud sisestada. Tulemus on ajaloos.",
   "editPrompt": "Paranda õigekirja, grammatikat ja sõnastust. Säilita keel, faktid ja mõte.",
   "composePrompt": "Koosta juhiste põhjal sõnum. Järgi soovitud keelt, tooni ja fakte.",
   "quit": "Välju",

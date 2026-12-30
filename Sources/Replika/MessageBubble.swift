@@ -3,6 +3,17 @@ import SwiftUI
 struct BubbleAnchor {
     var x: CGFloat = 44
     var isBelow = true
+
+    static func placement(around anchor: CGRect, size: CGSize, in usable: CGRect,
+                          preferBelow: Bool) -> (frame: CGRect, tail: BubbleAnchor) {
+        let below = anchor.minY - 3 - size.height
+        let above = anchor.maxY + 3
+        let isBelow = preferBelow || below >= usable.minY || above + size.height > usable.maxY
+        let x = min(max(anchor.midX - size.width / 2, usable.minX), max(usable.minX, usable.maxX - size.width))
+        let y = min(max(isBelow ? below : above, usable.minY), max(usable.minY, usable.maxY - size.height))
+        let frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
+        return (frame, BubbleAnchor(x: anchor.midX - x, isBelow: isBelow))
+    }
 }
 
 struct MessageBubble: Shape {

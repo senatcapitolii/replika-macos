@@ -46,6 +46,7 @@
   "cliTimeout": "Wachttijd voor CLI verstreken.",
   "cliError": "De CLI gaf een fout of geen tekst.",
   "clipboardError": "Kopiëren mislukt.",
+  "insertError": "De tekst kon niet worden ingevoegd. Het resultaat staat in de geschiedenis.",
   "editPrompt": "Verbeter spelling, grammatica en formulering. Behoud de taal, feiten en betekenis.",
   "composePrompt": "Stel een bericht op aan de hand van de instructies. Houd de gevraagde taal, toon en feiten aan.",
   "quit": "Stop",

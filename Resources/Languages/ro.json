@@ -46,6 +46,7 @@
   "cliTimeout": "Timpul de așteptare pentru CLI a expirat.",
   "cliError": "CLI a returnat o eroare sau nu a returnat text.",
   "clipboardError": "Copierea a eșuat.",
+  "insertError": "Textul nu a putut fi inserat. Rezultatul se află în istoric.",
   "editPrompt": "Corectează ortografia, gramatica și formulările. Păstrează limba, faptele și sensul.",
   "composePrompt": "Compune un mesaj din instrucțiuni. Respectă limba, tonul și faptele cerute.",
   "quit": "Închide",

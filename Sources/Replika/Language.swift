@@ -8,7 +8,7 @@ enum TextKey: String, CaseIterable {
     case prompts, reset, save, restore, cli, custom, executable, arguments, model
     case reasoningEffort, refreshModels, modelCatalogUnavailable
     case micPermission, micError, speechNotSupported, noSpeech, speechInterrupted
-    case cliMissing, cliLogin, cliNetwork, cliTimeout, cliError, clipboardError
+    case cliMissing, cliLogin, cliNetwork, cliTimeout, cliError, clipboardError, insertError
     case editPrompt, composePrompt, quit, editMenu, undo, redo, cut, paste, selectAll
     case input, fontSize, autoInsert, accessibilityNeeded, grantAccess
     case general, startAtLogin, loginApproval, loginError

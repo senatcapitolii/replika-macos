@@ -46,6 +46,7 @@
   "cliTimeout": "The CLI timed out.",
   "cliError": "The CLI returned an error or no text.",
   "clipboardError": "Copy failed.",
+  "insertError": "Could not insert text. The result is in History.",
   "editPrompt": "Fix spelling, grammar, and phrasing. Preserve the language, facts, and meaning.",
   "composePrompt": "Write a message from the instructions. Keep the requested language, tone, and facts.",
   "quit": "Quit",

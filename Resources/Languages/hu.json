@@ -46,6 +46,7 @@
   "cliTimeout": "A CLI túllépte az időkorlátot.",
   "cliError": "A CLI hibát vagy üres választ adott.",
   "clipboardError": "A másolás sikertelen.",
+  "insertError": "A szöveget nem sikerült beilleszteni. Az eredmény az előzményekben található.",
   "editPrompt": "Javítsd a helyesírást, a nyelvtant és a megfogalmazást. Tartsd meg a nyelvet, a tényeket és a jelentést.",
   "composePrompt": "Írj üzenetet az utasítások alapján. Tartsd be a megadott nyelvet, hangnemet és tényeket.",
   "quit": "Kilépés",

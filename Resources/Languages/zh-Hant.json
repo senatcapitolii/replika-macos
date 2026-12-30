@@ -46,6 +46,7 @@
   "cliTimeout": "CLI 回應逾時。",
   "cliError": "CLI 傳回錯誤或沒有文字。",
   "clipboardError": "無法複製。",
+  "insertError": "無法插入文字。結果已儲存在歷史記錄中。",
   "editPrompt": "修正拼字、文法和措辭，保留原本的語言、事實和含義。",
   "composePrompt": "依照指示撰寫訊息，採用指定的語言和語氣，並保留事實。",
   "quit": "結束",

@@ -496,14 +496,16 @@ final class RewriteStore: ObservableObject {
         failedDraft = nil
         feedback = .idle
 
-        process(original, mode: mode) { [weak self] result in
+        process(original, mode: mode, copyResult: insertion == nil) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let message):
                 if presentation == currentPresentation && selection == nil {
                     selection = message.entry
                     showingOriginal = false
-                    feedback = message.copied ? .copied : .error(language.text(.clipboardError))
+                    if insertion == nil {
+                        feedback = message.copied ? .copied : .error(language.text(.clipboardError))
+                    }
                     if page == .message { insertion?(message) }
                 }
             case .failure(let error):
@@ -521,7 +523,7 @@ final class RewriteStore: ObservableObject {
         guard !isProcessing, voicePhase == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return false
         }
-        process(text, mode: .edit, completion: completion)
+        process(text, mode: .edit, copyResult: false, completion: completion)
         return true
     }
 
@@ -530,7 +532,7 @@ final class RewriteStore: ObservableObject {
         return (error as? CodexCLI.Failure)?.description(in: language) ?? language.text(.cliError)
     }
 
-    private func process(_ original: String, mode: RewriteMode,
+    private func process(_ original: String, mode: RewriteMode, copyResult: Bool,
                          completion: @escaping (Result<ProcessedMessage, Error>) -> Void) {
         let prompt = savedPrompts[mode] ?? language.prompt(for: mode)
         let settings = cliSettings
@@ -551,7 +553,7 @@ final class RewriteStore: ObservableObject {
                 if let data = try? JSONEncoder().encode(history) {
                     preferences.set(data, forKey: "history")
                 }
-                result = .success(ProcessedMessage(entry: entry, copied: writeToClipboard(revised)))
+                result = .success(ProcessedMessage(entry: entry, copied: copyResult && writeToClipboard(revised)))
             } catch {
                 result = .failure(error)
             }

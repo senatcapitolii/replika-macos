@@ -46,6 +46,7 @@
   "cliTimeout": "Skada l-ħin tal-CLI.",
   "cliError": "Il-CLI ta żball jew ma rritorna ebda test.",
   "clipboardError": "L-ikkupjar falla.",
+  "insertError": "It-test ma setax jiddaħħal. Ir-riżultat jinsab fl-istorja.",
   "editPrompt": "Ikkoreġi l-ortografija, il-grammatika u l-frażijiet. Żomm il-lingwa, il-fatti u t-tifsira.",
   "composePrompt": "Ikteb messaġġ skont l-istruzzjonijiet. Żomm il-lingwa, it-ton u l-fatti mitluba.",
   "quit": "Oħroġ",

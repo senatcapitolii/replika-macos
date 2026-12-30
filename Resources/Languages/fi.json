@@ -46,6 +46,7 @@
   "cliTimeout": "CLI:n aikakatkaisu.",
   "cliError": "CLI palautti virheen tai ei palauttanut tekstiä.",
   "clipboardError": "Kopiointi epäonnistui.",
+  "insertError": "Tekstiä ei voitu lisätä. Tulos löytyy historiasta.",
   "editPrompt": "Korjaa oikeinkirjoitus, kielioppi ja ilmaukset. Säilytä kieli, faktat ja merkitys.",
   "composePrompt": "Laadi viesti ohjeiden mukaan. Säilytä pyydetty kieli, sävy ja faktat.",
   "quit": "Lopeta",

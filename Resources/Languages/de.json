@@ -46,6 +46,7 @@
   "cliTimeout": "Zeitlimit der CLI erreicht.",
   "cliError": "Die CLI lieferte einen Fehler oder keinen Text.",
   "clipboardError": "Kopieren fehlgeschlagen.",
+  "insertError": "Der Text konnte nicht eingefügt werden. Das Ergebnis steht im Verlauf.",
   "editPrompt": "Korrigiere Rechtschreibung, Grammatik und Formulierungen. Erhalte Sprache, Fakten und Sinn.",
   "composePrompt": "Verfasse nach den Anweisungen eine Nachricht. Beachte Sprache, Ton und Fakten.",
   "quit": "Beenden",

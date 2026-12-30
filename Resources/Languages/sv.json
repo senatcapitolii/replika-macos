@@ -46,6 +46,7 @@
   "cliTimeout": "Tidsgränsen för CLI nåddes.",
   "cliError": "CLI returnerade ett fel eller ingen text.",
   "clipboardError": "Kopieringen misslyckades.",
+  "insertError": "Texten kunde inte infogas. Resultatet finns i historiken.",
   "editPrompt": "Korrigera stavning, grammatik och formuleringar. Behåll språk, fakta och betydelse.",
   "composePrompt": "Skriv ett meddelande utifrån instruktionerna. Följ angivet språk, tonläge och fakta.",
   "quit": "Avsluta",

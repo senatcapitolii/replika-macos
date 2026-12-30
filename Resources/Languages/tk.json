@@ -46,6 +46,7 @@
   "cliTimeout": "CLI garaşma wagty gutardy.",
   "cliError": "CLI ýalňyşlyk gaýtardy ýa-da tekst bermedi.",
   "clipboardError": "Göçürmek başartmady.",
+  "insertError": "Teksti girizip bolmady. Netije taryhda saklandy.",
   "editPrompt": "Ýazuwy, grammatikany we sözlemleri düzet. Dili, faktlary we manyny sakla.",
   "composePrompt": "Görkezmeler boýunça habar ýaz. Görkezilen dili, äheňi we faktlary sakla.",
   "quit": "Çyk",

@@ -46,6 +46,7 @@
   "cliTimeout": "CLI đã hết thời gian chờ.",
   "cliError": "CLI trả về lỗi hoặc không có văn bản.",
   "clipboardError": "Không sao chép được.",
+  "insertError": "Không thể chèn văn bản. Kết quả nằm trong lịch sử.",
   "editPrompt": "Sửa chính tả, ngữ pháp và cách diễn đạt. Giữ nguyên ngôn ngữ, dữ kiện và ý nghĩa.",
   "composePrompt": "Soạn tin nhắn theo chỉ dẫn. Giữ đúng ngôn ngữ, giọng điệu và dữ kiện đã nêu.",
   "quit": "Thoát",

@@ -46,6 +46,7 @@
   "cliTimeout": "Waktu tunggu CLI habis.",
   "cliError": "CLI mengembalikan kesalahan atau tidak mengembalikan teks.",
   "clipboardError": "Gagal menyalin.",
+  "insertError": "Teks tidak dapat disisipkan. Hasilnya ada di riwayat.",
   "editPrompt": "Perbaiki ejaan, tata bahasa, dan pilihan kata. Pertahankan bahasa, fakta, dan makna.",
   "composePrompt": "Susun pesan sesuai instruksi. Ikuti bahasa, nada, dan fakta yang diminta.",
   "quit": "Keluar",

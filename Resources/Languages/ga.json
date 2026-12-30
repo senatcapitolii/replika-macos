@@ -46,6 +46,7 @@
   "cliTimeout": "Chuaigh an CLI thar an teorainn ama.",
   "cliError": "Thug an CLI earráid nó níor thug sé téacs ar bith.",
   "clipboardError": "Theip ar an gcóipeáil.",
+  "insertError": "Níorbh fhéidir an téacs a chur isteach. Tá an toradh sa stair.",
   "editPrompt": "Ceartaigh litriú, gramadach agus nathanna. Coinnigh an teanga, na fíricí agus an bhrí.",
   "composePrompt": "Cum teachtaireacht de réir na dtreoracha. Cloígh leis an teanga, an tuin agus na fíricí iarrtha.",
   "quit": "Scoir",

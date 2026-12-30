@@ -16,6 +16,7 @@ final class ExternalReviewOverlay {
         var spellingWord: SpellingWord? = nil
         var showsLetterHint = true
         var typeface: ReviewVisuals.Typeface? = nil
+        var viewport: CGRect? = nil
     }
 
     private final class MarkView: NSView {
@@ -137,13 +138,14 @@ final class ExternalReviewOverlay {
 
     func anchoredMarks(spelling: [EditorAnnotation], suggestions: [EditorAnnotation], near editor: CGRect) -> [Mark] {
         guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(editor) }) else { return [] }
-        let surface = screen.visibleFrame.insetBy(dx: 8, dy: 8)
+        let visible = screen.visibleFrame.intersection(editor)
+        guard !visible.isNull, visible.height >= 34, visible.width >= 45 else { return [] }
+        let surface = visible.insetBy(dx: 6, dy: 3)
         let font = NSFont.systemFont(ofSize: 11, weight: .medium)
         let height: CGFloat = 28
-        let left = max(surface.minX, min(editor.minX, surface.maxX - 78))
-        let above = editor.maxY + 4
-        let y = above + height <= surface.maxY ? above : max(surface.minY, editor.minY - height - 4)
-        let available = min(surface.maxX - left, max(186, min(editor.width, 480)))
+        let available = min(surface.width, 480)
+        let left = surface.maxX - available
+        let y = surface.minY
         let candidates = spelling.prefix(1) + suggestions.prefix(1) + spelling.dropFirst().prefix(2) + suggestions.dropFirst().prefix(1)
         let selected = candidates.prefix(max(1, min(4, Int((available + 5) / 72))))
         let maximumWidth = (available - CGFloat(max(0, selected.count - 1)) * 5) / CGFloat(max(1, selected.count))
@@ -215,10 +217,11 @@ final class ExternalReviewOverlay {
                         place(mark, frame: mark.bounds, hint: nil, interactive: false, select: select)
                     }
                     if mark.showsLetterHint {
-                        let hint = previewBounds(label, over: mark.bounds)
+                        let hint = previewBounds(label, over: mark.bounds, within: mark.viewport)
                         let surface = NSScreen.screens.first { $0.frame.intersects(hint) }?.visibleFrame
                         var hit = hint.insetBy(dx: -5, dy: 0)
                         hit.size.height += 4
+                        if let viewport = mark.viewport { hit = hit.intersection(viewport) }
                         place(mark, frame: surface.map { hit.intersection($0) } ?? hit, hint: hint,
                               interactive: true, select: select)
                     }
@@ -269,8 +272,9 @@ final class ExternalReviewOverlay {
         let idealWidth = max(8, ceil(size.width) + 6)
         let limits = limit ?? NSScreen.screens.first { $0.frame.intersects(rect) }?.visibleFrame ?? rect.insetBy(dx: -idealWidth, dy: -10)
         let width = min(idealWidth, limits.width)
+        let height = min(ceil(size.height), limits.height)
         return CGRect(x: min(max(limits.minX, rect.midX - width / 2), limits.maxX - width),
-                      y: min(rect.maxY - 1, limits.maxY - ceil(size.height)),
-                      width: width, height: ceil(size.height))
+                      y: min(max(limits.minY, rect.maxY - 1), limits.maxY - height),
+                      width: width, height: height)
     }
 }

@@ -46,6 +46,7 @@
   "cliTimeout": "CLI kutish vaqti tugadi.",
   "cliError": "CLI xato qaytardi yoki matn qaytarmadi.",
   "clipboardError": "Nusxalab boʻlmadi.",
+  "insertError": "Matnni kiritib boʻlmadi. Natija tarixda saqlangan.",
   "editPrompt": "Imlo, grammatika va ifodalarni tuzat. Til, faktlar va maʼnoni saqla.",
   "composePrompt": "Koʻrsatmalar asosida xabar yoz. Soʻralgan til, uslub va faktlarga rioya qil.",
   "quit": "Chiqish",

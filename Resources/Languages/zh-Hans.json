@@ -46,6 +46,7 @@
   "cliTimeout": "CLI 响应超时。",
   "cliError": "CLI 返回错误或未返回文本。",
   "clipboardError": "复制失败。",
+  "insertError": "无法插入文本。结果已保存在历史记录中。",
   "editPrompt": "纠正拼写、语法和表达，保留原语言、事实和含义。",
   "composePrompt": "根据指示撰写一条消息，遵守指定的语言、语气和事实。",
   "quit": "退出",

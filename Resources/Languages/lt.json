@@ -46,6 +46,7 @@
   "cliTimeout": "Baigėsi CLI laukimo laikas.",
   "cliError": "CLI grąžino klaidą arba nepateikė teksto.",
   "clipboardError": "Nepavyko nukopijuoti.",
+  "insertError": "Nepavyko įterpti teksto. Rezultatas yra istorijoje.",
   "editPrompt": "Pataisyk rašybą, gramatiką ir formuluotes. Išsaugok kalbą, faktus ir prasmę.",
   "composePrompt": "Sukurk žinutę pagal nurodymus. Laikykis pasirinktos kalbos, tono ir faktų.",
   "quit": "Išeiti",

@@ -13,10 +13,10 @@ Click outside the panel or switch apps to close it. Right-click the menu bar ico
 
 ## Rewrite in place
 
-- Enable **Apply corrections automatically** in **Settings → Input**. Then select text and press **Control–Option–Command–Space**. Animated sparkles appear while Replika processes the selection. Replika replaces editable selections and copies the result when the source is read-only. This shortcut is independent of the app list for interactive review.
+- Enable **Apply corrections automatically** in **Settings → Input**. Then select text and press **Control–Option–Command–Space**. Animated sparkles appear while Replika processes the selection. Replika replaces editable selections and keeps the result in History. The shortcut preserves the clipboard. When there is no selection, it opens the panel above or below the text caret if its position is available. The shortcut works independently of the app list for interactive review.
 - The same setting inserts a result at your original cursor position when you submit a draft from the panel with **Return**. The **Correct** button shows the result in the panel and copies it to the clipboard.
 - Set the font size for drafts, results, and prompts in **Settings → Input**.
-- Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, the result remains in the clipboard and history.
+- Use **Allow Accessibility** in **Settings → Input** to give Replika permission to insert and replace text in other apps. If the original field or selection changes during processing, retrieve the result from History.
 
 ## Interactive review
 
@@ -24,7 +24,7 @@ Enable **Interactive review** in **Settings → Input** to review drafts as you 
 
 After a pause, Codex suggests improvements to phrasing, punctuation, and capitalization. Yellow waves underline the affected phrases. Hover near a wave to read the replacement and double-click to apply it. Interactive review is off by default. When enabled, it sends draft text to the configured Codex CLI as you type. Spelling checks run locally.
 
-For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the affected text when its position is available. Otherwise Replika shows a small spelling button beside the field with the red error and its green correction. Click anywhere on the button to apply it. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
+For Telegram and other apps, enable **Review in other apps** in **Settings → Input**, allow Accessibility, and use **Apps** to select where it can run. Open an app to add it to the list. Corrections appear over the affected text when its position is available. When an editor only provides its field bounds, a compact correction appears inside the field if there is room. Click the green correction to apply it. Spelling runs locally. Codex receives a changed draft after a typing pause, through the selected proxy when configured. Secure fields are skipped. External review has its own off switch.
 
 ## Language and prompts
 

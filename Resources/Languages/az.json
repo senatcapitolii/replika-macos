@@ -46,6 +46,7 @@
   "cliTimeout": "CLI üçün gözləmə vaxtı bitdi.",
   "cliError": "CLI xəta qaytardı və ya mətn qaytarmadı.",
   "clipboardError": "Köçürmək mümkün olmadı.",
+  "insertError": "Mətni daxil etmək olmadı. Nəticəyə tarixçədə baxın.",
   "editPrompt": "Orfoqrafiyanı, qrammatikanı və ifadələri düzəlt. Dili, faktları və mənanı saxla.",
   "composePrompt": "Təlimata əsasən mesaj yaz. Göstərilən dili, üslubu və faktları saxla.",
   "quit": "Çıx",

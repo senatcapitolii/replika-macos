@@ -46,6 +46,7 @@
   "cliTimeout": "Beidzās CLI gaidīšanas laiks.",
   "cliError": "CLI atgrieza kļūdu vai neatgrieza tekstu.",
   "clipboardError": "Neizdevās nokopēt.",
+  "insertError": "Neizdevās ievietot tekstu. Rezultāts ir vēsturē.",
   "editPrompt": "Izlabo pareizrakstību, gramatiku un formulējumus. Saglabā valodu, faktus un nozīmi.",
   "composePrompt": "Sagatavo ziņojumu pēc norādījumiem. Ievēro norādīto valodu, toni un faktus.",
   "quit": "Iziet",

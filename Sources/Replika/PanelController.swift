@@ -101,11 +101,11 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func presentFromStatusItem() {
         let target = store.autoInsert && panel?.isVisible != true ? ExternalTextTarget.capture() : nil
         guard let button = statusItem?.button, let window = button.window, window.isVisible else {
-            present(at: NSEvent.mouseLocation, centered: false, target: target)
+            present(at: NSRect(origin: NSEvent.mouseLocation, size: .zero), fromStatusItem: true, target: target)
             return
         }
         let bounds = window.convertToScreen(button.convert(button.bounds, to: nil))
-        present(at: NSPoint(x: bounds.midX, y: bounds.minY), centered: true, target: target)
+        present(at: CGRect(x: bounds.midX, y: bounds.minY, width: 0, height: 0), fromStatusItem: true, target: target)
     }
 
     private func registerShortcut() {
@@ -146,11 +146,8 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard !rewritingSelection, captureTask == nil, insertionTask == nil else { return }
         externalReview.reset()
         let cursor = NSEvent.mouseLocation
-        guard store.autoInsert, panel?.isVisible != true else {
-            present(at: cursor, centered: false, target: nil)
-            return
-        }
-        guard ExternalTextTarget.isTrusted else {
+        guard panel?.isVisible != true else { return }
+        if store.autoInsert, !ExternalTextTarget.isTrusted {
             inlineProgress.show(store.language.text(.accessibilityNeeded), bounds: NSRect(origin: cursor, size: .zero),
                                 icon: "accessibility", rightToLeft: store.language.isRightToLeft)
             return
@@ -158,17 +155,22 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier
         captureTask = Task { [weak self] in
             guard let self else { return }
-            let target = await ExternalTextTarget.captureForShortcut()
+            let autoInsert = store.autoInsert
+            let target = autoInsert ? await ExternalTextTarget.captureForShortcut() : ExternalTextTarget.capture()
             captureTask = nil
             guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
-            if let target, store.submitSelectedText(target.selectedText, completion: { [weak self] result in
+            if autoInsert, let target, store.submitSelectedText(target.selectedText, completion: { [weak self] result in
                 self?.selectionProcessed(result, target: target, cursor: cursor)
             }) {
                 rewritingSelection = true
                 inlineProgress.showProcessing(store.language.text(.working), at: cursor)
                 return
             }
-            present(at: cursor, centered: false, target: target)
+            let anchor = target?.popupAnchor() ?? ExternalTextTarget.focusedFieldBounds()
+            guard let anchor = anchor ?? NSScreen.main.map({
+                CGRect(x: $0.visibleFrame.midX, y: $0.visibleFrame.midY, width: 0, height: 0)
+            }) else { return }
+            present(at: anchor, fromStatusItem: false, target: autoInsert ? target : nil)
         }
     }
 
@@ -202,16 +204,20 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // Order out the composition panel before checking the original app's focused field.
             await Task.yield()
             if restoresFocus { await target.waitForApplicationFocus() }
-            let inserted = await target.replace(with: message.entry.revised)
+            let outcome = await target.replace(with: message.entry.revised)
             insertionTask = nil
             guard !Task.isCancelled else { return }
-            if inserted {
+            switch outcome {
+            case .replaced:
                 Self.logger.info("Inserted the processed text into its source editor")
                 inlineProgress.hide()
-            } else {
-                let key: TextKey = message.copied ? .copied : .clipboardError
-                inlineProgress.show(store.language.text(key), bounds: feedbackBounds ?? target.bounds,
-                                    icon: message.copied ? "doc.on.clipboard" : "exclamationmark.circle",
+            case .pasteSent:
+                Self.logger.info("Sent the processed text to its source editor")
+                inlineProgress.hide()
+            case .failed:
+                Self.logger.info("Could not replace the original selection")
+                inlineProgress.show(store.language.text(.insertError), bounds: feedbackBounds ?? target.bounds,
+                                    icon: "exclamationmark.circle",
                                     rightToLeft: store.language.isRightToLeft)
             }
         }
@@ -244,25 +250,18 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return window
     }
 
-    private func present(at anchor: NSPoint, centered: Bool, target: ExternalTextTarget?) {
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(anchor) }) ?? NSScreen.main else { return }
+    private func present(at anchor: NSRect, fromStatusItem: Bool, target: ExternalTextTarget?) {
+        let point = NSPoint(x: anchor.midX, y: anchor.midY)
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main else { return }
         externalReview.reset()
         let window = panel ?? makePanel()
         panel = window
         let wasVisible = window.isVisible
-        let size = PanelView.size
-        let usable = screen.visibleFrame.insetBy(dx: 8, dy: 8)
-        let preferredX = anchor.x - (centered ? size.width / 2 : 34)
-        let below = anchor.y - 3 - size.height
-        let above = anchor.y + 3
-        let isBelow = centered || below >= usable.minY || above + size.height > usable.maxY
-        let preferredY = isBelow ? below : above
-        let x = min(max(preferredX, usable.minX), max(usable.minX, usable.maxX - size.width))
-        window.setFrameOrigin(NSPoint(
-            x: x,
-            y: min(max(preferredY, usable.minY), max(usable.minY, usable.maxY - size.height))
-        ))
-        store.bubble = BubbleAnchor(x: anchor.x - x, isBelow: isBelow)
+        let placement = BubbleAnchor.placement(around: anchor, size: PanelView.size,
+                                               in: screen.visibleFrame.insetBy(dx: 8, dy: 8),
+                                               preferBelow: fromStatusItem)
+        window.setFrameOrigin(placement.frame.origin)
+        store.bubble = placement.tail
         if !wasVisible {
             targetAtOpen = target
             store.open()
@@ -285,7 +284,7 @@ final class PanelController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             openingPanel = nil
         }
         window.invalidateShadow()
-        Self.logger.info("Opened the panel (status item: \(centered))")
+        Self.logger.info("Opened the panel (status item: \(fromStatusItem))")
         startMonitoring()
     }
 

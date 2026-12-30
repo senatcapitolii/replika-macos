@@ -43,6 +43,14 @@ struct ExternalTextTarget {
             let typeface: ReviewVisuals.Typeface?
         }
 
+        enum CorrectionResult: String {
+            case applied
+            case sourceChanged
+            case selectionRejected
+            case clipboardUnavailable
+            case editRejected
+        }
+
         nonisolated func matches(_ other: ReviewField) -> Bool {
             pid == other.pid && CFEqual(element, other.element)
         }
@@ -128,17 +136,21 @@ struct ExternalTextTarget {
         }
 
         private nonisolated func markerOffset() -> Int? {
-            guard let value = parameterized(element, "AXTextMarkerRangeForUIElement", element),
-                  CFGetTypeID(value) == AXTextMarkerRangeGetTypeID(),
-                  let exposed = parameterized(element, "AXStringForTextMarkerRange", value) as? String,
-                  exposed.utf16.elementsEqual(text.utf16) else { return nil }
-            let range = value as! AXTextMarkerRange
+            guard let range = fieldMarkerRange() else { return nil }
             let first = AXTextMarkerRangeCopyStartMarker(range)
             let last = AXTextMarkerRangeCopyEndMarker(range)
             guard let start = parameterized(element, "AXIndexForTextMarker", first) as? Int,
                   let end = parameterized(element, "AXIndexForTextMarker", last) as? Int,
                   start >= 0, end >= start, end - start == text.utf16.count else { return nil }
             return start
+        }
+
+        private nonisolated func fieldMarkerRange() -> AXTextMarkerRange? {
+            guard let value = parameterized(element, "AXTextMarkerRangeForUIElement", element),
+                  CFGetTypeID(value) == AXTextMarkerRangeGetTypeID(),
+                  let exposed = parameterized(element, "AXStringForTextMarkerRange", value) as? String,
+                  exposed.utf16.elementsEqual(text.utf16) else { return nil }
+            return (value as! AXTextMarkerRange)
         }
 
         private nonisolated func markerBounds(for range: NSRange, offset: Int) -> CGRect? {
@@ -177,14 +189,21 @@ struct ExternalTextTarget {
         }
 
         private nonisolated func markerBounds(from start: AXTextMarker, to end: AXTextMarker, matching text: String) -> CGRect? {
-            let range = AXTextMarkerRangeCreate(kCFAllocatorDefault, start, end)
-            guard let actual = parameterized(element, "AXStringForTextMarkerRange", range) as? String,
-                  actual.utf16.elementsEqual(text.utf16),
+            guard let range = markerRange(from: start, to: end, matching: text),
                   let rect = rect(from: parameterized(element, "AXBoundsForTextMarkerRange", range))?.intersection(frame),
                   !rect.isNull, (5...55).contains(rect.height),
                   rect.width >= 1, rect.width <= rect.height * CGFloat(text.count + 1),
                   rect.width < frame.width - 1 || rect.height < frame.height - 1 else { return nil }
             return rect
+        }
+
+        private nonisolated func markerRange(from start: AXTextMarker, to end: AXTextMarker,
+                                             matching text: String) -> AXTextMarkerRange? {
+            let range = AXTextMarkerRangeCreate(kCFAllocatorDefault, start, end)
+            if text.isEmpty, CFEqual(start, end) { return range }
+            guard let actual = parameterized(element, "AXStringForTextMarkerRange", range) as? String,
+                  actual.utf16.elementsEqual(text.utf16) else { return nil }
+            return range
         }
 
         private nonisolated func textFragments() -> [(AXUIElement, String, NSRange)] {
@@ -321,46 +340,138 @@ struct ExternalTextTarget {
         }
 
         @MainActor
-        func apply(_ annotation: EditorAnnotation) async -> Bool {
+        func apply(_ annotation: EditorAnnotation) async -> CorrectionResult {
             guard !IsSecureEventInputEnabled(), let editor = focusedEditor(allowsCopyOnlyEditor: false), editor.pid == pid,
                   CFEqual(editor.element, element), let original = editor.value, original.utf16.elementsEqual(text.utf16),
                   valid(annotation.range, in: original), let oldRange = editor.range,
-                  (original as NSString).substring(with: annotation.range) == annotation.original else { return false }
+                  (original as NSString).substring(with: annotation.range).utf16.elementsEqual(annotation.original.utf16)
+            else { return .sourceChanged }
             let expected = (original as NSString).replacingCharacters(in: annotation.range, with: annotation.replacement)
-            guard Self.select(annotation.range, on: element) else { return false }
             let target = Editor(pid: pid, element: element, range: annotation.range, value: original,
                                 allowsCopyOnlyEditor: false)
+            let activity = SelectionActivity()
+            var fieldStart: AXTextMarker?
             defer {
-                if target.isCurrent() { _ = Self.select(oldRange, on: element) }
+                if activity.isUnchanged, oldRange != annotation.range,
+                   confirmsSelection(of: annotation, in: target, fieldStart: fieldStart) {
+                    _ = Self.select(oldRange, on: element)
+                }
+                activity.stop()
             }
-            // Web views acknowledge the selection before their editor reports it.
-            for _ in 0..<6 {
-                if target.isCurrent() { break }
-                guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-                      textValue(in: element)?.utf16.elementsEqual(original.utf16) == true,
-                      selectionRange(in: element) == oldRange else { return false }
-                try? await Task.sleep(for: .milliseconds(30))
+
+            var selected = confirmsSelection(of: annotation, in: target)
+            if !selected, Self.select(annotation.range, on: element) {
+                selected = await waitForSelection(of: annotation, in: target, activity: activity)
             }
-            guard !Task.isCancelled, target.isCurrent() else { return false }
-            if let selected = attribute(element, kAXSelectedTextAttribute) as? String,
-               !selected.utf16.elementsEqual(annotation.original.utf16) { return false }
+            if !selected, activity.isUnchanged, !Task.isCancelled, target.sourceIsCurrent(),
+               let markerStart = setMarkerSelection(of: annotation) {
+                fieldStart = markerStart
+                selected = await waitForSelection(of: annotation, in: target, activity: activity, fieldStart: markerStart)
+            }
+            guard activity.isUnchanged, !Task.isCancelled, target.sourceIsCurrent() else { return .sourceChanged }
+            guard selected else { return .selectionRejected }
+
             if isSettable(element, kAXSelectedTextAttribute) {
                 let status = AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString,
                                                           annotation.replacement as CFString)
-                if status == .cannotComplete { return false }
-                if status == .success {
-                    return await target.valueChanges(to: expected)
+                if status == .cannotComplete { return .editRejected }
+                if status == .success, await target.valueChanges(to: expected, attempts: 12) {
+                    return .applied
                 }
             }
-            guard target.isCurrent() else { return false }
+            guard activity.isUnchanged, !Task.isCancelled,
+                  confirmsSelection(of: annotation, in: target, fieldStart: fieldStart) else { return .sourceChanged }
             let clipboard = NSPasteboard.general
             let before = clipboard.changeCount
-            guard let saved = ClipboardSnapshot(clipboard), before == clipboard.changeCount else { return false }
+            guard let saved = ClipboardSnapshot(clipboard), before == clipboard.changeCount else {
+                return .clipboardUnavailable
+            }
             let owned = clipboard.clearContents()
             defer { if clipboard.changeCount == owned { saved.restore(to: clipboard) } }
-            guard clipboard.setString(annotation.replacement, forType: .string), clipboard.changeCount == owned,
-                  target.isCurrent(), postCommand(kVK_ANSI_V, to: pid) else { return false }
-            return await target.valueChanges(to: expected)
+            guard clipboard.setString(annotation.replacement, forType: .string), clipboard.changeCount == owned else {
+                return .clipboardUnavailable
+            }
+            guard activity.isUnchanged, !Task.isCancelled,
+                  confirmsSelection(of: annotation, in: target, fieldStart: fieldStart) else { return .sourceChanged }
+            guard postCommand(kVK_ANSI_V, to: pid) else { return .editRejected }
+            return await target.valueChanges(to: expected, attempts: 20) ? .applied : .editRejected
+        }
+
+        @MainActor
+        private func confirmsSelection(of annotation: EditorAnnotation, in target: Editor, fieldStart: AXTextMarker? = nil) -> Bool {
+            guard !IsSecureEventInputEnabled(), target.sourceIsCurrent() else { return false }
+            let reported = attribute(element, kAXSelectedTextAttribute) as? String
+            if selectionRange(in: element) == annotation.range,
+               reported.map({ $0.isEmpty || $0.utf16.elementsEqual(annotation.original.utf16) }) ?? true { return true }
+
+            guard let fieldStart, let markers = selectedMarkerRange(),
+                  let excerpt = parameterized(element, "AXStringForTextMarkerRange", markers) as? String,
+                  excerpt.utf16.elementsEqual(annotation.original.utf16) else { return false }
+            let prefix = (text as NSString).substring(to: annotation.range.location)
+            return markerRange(from: fieldStart, to: AXTextMarkerRangeCopyStartMarker(markers), matching: prefix) != nil
+        }
+
+        @MainActor
+        private func waitForSelection(of annotation: EditorAnnotation, in target: Editor, activity: SelectionActivity,
+                                      fieldStart: AXTextMarker? = nil) async -> Bool {
+            // Web views can report the previous selection or a collapsed range while a write is pending.
+            for _ in 0..<9 {
+                guard !Task.isCancelled, activity.isUnchanged,
+                      NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return false }
+                if confirmsSelection(of: annotation, in: target, fieldStart: fieldStart) { return true }
+                try? await Task.sleep(for: .milliseconds(25))
+            }
+            return false
+        }
+
+        private nonisolated func selectedMarkerRange() -> AXTextMarkerRange? {
+            guard let value = attribute(element, "AXSelectedTextMarkerRange"),
+                  CFGetTypeID(value) == AXTextMarkerRangeGetTypeID() else { return nil }
+            return (value as! AXTextMarkerRange)
+        }
+
+        private nonisolated func setMarkerSelection(of annotation: EditorAnnotation) -> AXTextMarker? {
+            let attributeName = "AXSelectedTextMarkerRange"
+            guard isSettable(element, attributeName), let field = fieldMarkerRange() else { return nil }
+            let fieldStart = AXTextMarkerRangeCopyStartMarker(field)
+            let prefix = (text as NSString).substring(to: annotation.range.location)
+            let following = prefix + annotation.original
+            guard let start = marker(atPrefix: prefix, fieldStart: fieldStart),
+                  let end = marker(atPrefix: following, fieldStart: fieldStart),
+                  let selected = markerRange(from: start, to: end, matching: annotation.original),
+                  AXUIElementSetAttributeValue(element, attributeName as CFString, selected) == .success else { return nil }
+            return fieldStart
+        }
+
+        private nonisolated func marker(atPrefix prefix: String, fieldStart: AXTextMarker) -> AXTextMarker? {
+            if prefix.isEmpty { return fieldStart }
+            if let base = parameterized(element, "AXIndexForTextMarker", fieldStart) as? Int,
+               base >= 0, base <= Int.max - prefix.utf16.count,
+               let marker = textMarker(at: base + prefix.utf16.count, preferLeaf: true),
+               markerRange(from: fieldStart, to: marker, matching: prefix) != nil {
+                return marker
+            }
+
+            // Some embedded editors provide marker navigation without document-wide indexes.
+            var marker = fieldStart
+            var distance = prefix.count
+            if let selected = selectedMarkerRange() {
+                let caret = AXTextMarkerRangeCopyStartMarker(selected)
+                let span = AXTextMarkerRangeCreate(kCFAllocatorDefault, fieldStart, caret)
+                if let beforeCaret = parameterized(element, "AXStringForTextMarkerRange", span) as? String,
+                   text.utf16.starts(with: beforeCaret.utf16), abs(prefix.count - beforeCaret.count) <= distance {
+                    marker = caret
+                    distance = prefix.count - beforeCaret.count
+                }
+            }
+            guard abs(distance) <= 24 else { return nil }
+            let step = distance < 0 ? "AXPreviousTextMarkerForTextMarker" : "AXNextTextMarkerForTextMarker"
+            for _ in 0..<abs(distance) {
+                guard let next = parameterized(element, step, marker),
+                      CFGetTypeID(next) == AXTextMarkerGetTypeID() else { return nil }
+                marker = next as! AXTextMarker
+            }
+            return markerRange(from: fieldStart, to: marker, matching: prefix) != nil ? marker : nil
         }
 
         private nonisolated static func select(_ range: NSRange, on element: AXUIElement) -> Bool {
@@ -486,20 +597,30 @@ struct ExternalTextTarget {
             return ExternalTextTarget(selectedText: text, bounds: bounds, origin: .editor(self))
         }
 
-        func isCurrent() -> Bool {
+        func sourceIsCurrent() -> Bool {
             guard isTrusted, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
                   let focused = focusedElement(in: pid, allowsCopyOnlyEditor: allowsCopyOnlyEditor),
                   CFEqual(focused, element),
-                  !isSecure(element), !hasMultipleRanges(element), selectionRange(in: element) == range else { return false }
-            return textValue(in: element) == value
+                  !isSecure(element), !hasMultipleRanges(element) else { return false }
+            let actual = textValue(in: element)
+            if let actual, let value { return actual.utf16.elementsEqual(value.utf16) }
+            return actual == nil && value == nil
         }
 
-        func valueChanges(to expected: String) async -> Bool {
-            let current = textValue(in: element)
-            if current == expected { return true }
-            if current != value { return false }
-            try? await Task.sleep(for: .milliseconds(160))
-            return !Task.isCancelled && textValue(in: element) == expected
+        func isCurrent() -> Bool {
+            sourceIsCurrent() && selectionRange(in: element) == range
+        }
+
+        func valueChanges(to expected: String, attempts: Int = 8) async -> Bool {
+            for _ in 0..<attempts {
+                guard !Task.isCancelled else { return false }
+                if let current = textValue(in: element) {
+                    if current.utf16.elementsEqual(expected.utf16) { return true }
+                    if value.map({ !current.utf16.elementsEqual($0.utf16) }) ?? true { return false }
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            return !Task.isCancelled && textValue(in: element)?.utf16.elementsEqual(expected.utf16) == true
         }
 
     }

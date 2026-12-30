@@ -173,13 +173,14 @@ final class ExternalLiveReview {
             guard let self else { return }
             defer { applying = false }
             guard version == snapshot, foreground == sample.pid else { return }
-            if await sample.apply(mark.annotation) {
+            let result = await sample.apply(mark.annotation)
+            if result == .applied {
                 log.info("Applied an interactive correction to its source field (inline: \(mark.spellingWord == nil && mark.caption == nil))")
                 if version == snapshot, foreground == sample.pid, let spelling = mark.annotation.spelling {
                     letterEffect.play(spelling, at: mark.bounds, typeface: mark.typeface)
                 }
             } else {
-                log.info("The source field did not accept the interactive correction")
+                log.info("Interactive correction stopped: \(result.rawValue, privacy: .public)")
             }
             nextLayout = 0
         }
